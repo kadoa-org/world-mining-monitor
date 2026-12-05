@@ -107,6 +107,7 @@ export default function MinePage({ data, slug }) {
             colorFor={(series) => COMMODITY_COLORS[splitProductionSeriesKey(series)[0]] || "#6b7280"}
             renderValue={(series, quarter, formattedValue) => {
               const [record] = pivot.getRecords(series, quarter);
+              if (record?.derived_from && !record.source_url) return <span title={`Derived: ${record.derived_from}`}>{formattedValue}</span>;
               if (!record?.source_url) return formattedValue;
               const seriesLabel = mineSeriesLabel(series, slug);
               const actionLabel = record.verification ? "view source details" : "open source in a new tab";
