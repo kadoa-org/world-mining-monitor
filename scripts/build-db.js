@@ -58,6 +58,7 @@ async function build() {
       reported_value TEXT,
       reported_unit TEXT,
       reported_period TEXT,
+      derived_from TEXT,
       FOREIGN KEY (mine_id) REFERENCES mines(id)
     )
   `);
@@ -82,8 +83,8 @@ async function build() {
   // Load production
   const production = JSON.parse(readFileSync(join(root, "public/data/production.json"), "utf-8"));
   const prodStmt = db.prepare(
-    `INSERT INTO production (mine_id, company, operation, commodity, product_form, metric, value, unit, value_normalized, unit_normalized, time_period, calendar_period, period_type, basis, confidence, source_url, source_document_name, source_extracted_at, source_page, source_section, source_table, source_row, source_column, source_excerpt, reported_value, reported_unit, reported_period)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO production (mine_id, company, operation, commodity, product_form, metric, value, unit, value_normalized, unit_normalized, time_period, calendar_period, period_type, basis, confidence, source_url, source_document_name, source_extracted_at, source_page, source_section, source_table, source_row, source_column, source_excerpt, reported_value, reported_unit, reported_period, derived_from)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   for (const r of production) {
     const provenance = r.provenance || null;
@@ -106,6 +107,9 @@ async function build() {
       observation.reported_value == null ? null : String(observation.reported_value),
       observation.reported_unit || null,
       observation.reported_period || null,
+      // A quarter the pipeline computed from reported periods (e.g. "FY 2025 - 9M 2025") has no document of its
+      // own; its formula is its provenance.
+      provenance?.kind === "derived" ? provenance.derivation?.formula || null : null,
     ]);
   }
   prodStmt.free();
@@ -127,6 +131,10 @@ async function build() {
          OR coalesce(source_column, '') <> ''
        )`,
   )[0]?.values[0]?.[0] || 0;
+  const unexplained = db.exec(
+    `SELECT count(*) FROM production WHERE coalesce(source_url, '') = '' AND coalesce(derived_from, '') = ''`,
+  )[0]?.values[0]?.[0] || 0;
+  if (unexplained) console.warn(`${unexplained} rows have neither a source nor a derivation`);
   if (storedVerifiableRows !== expectedVerifiableRows) {
     throw new Error(`Verification integrity check failed: expected=${expectedVerifiableRows}, stored=${storedVerifiableRows}`);
   }

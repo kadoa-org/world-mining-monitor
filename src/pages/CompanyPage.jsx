@@ -44,6 +44,7 @@ const CSV_COLUMNS = [
   ["reported_value", "reported_value"],
   ["reported_unit", "reported_unit"],
   ["reported_period", "reported_period"],
+  ["derived_from", "derived_from"],
 ];
 
 const seriesDetailLabel = (value) => value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
