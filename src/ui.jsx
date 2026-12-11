@@ -194,6 +194,14 @@ export function EvidenceLink({ record, onOpen, children = "Source", ariaLabel, c
     );
   }
 
+  // A quarter computed from reported periods has no document; show how it was computed instead of a link.
+  if (!href && record.derived_from) {
+    return (
+      <span className={className} title={`Derived: ${record.derived_from}`}>
+        {children === "Source" ? "Derived" : children}
+      </span>
+    );
+  }
   if (!href) return <span className="text-ink_faint">--</span>;
 
   return (
