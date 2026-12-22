@@ -74,7 +74,7 @@ export default function CommodityPage({ data }) {
           <SectionHeader
             title={`Largest ${name} mines, ${year}`}
             subtitle={`Output of the whole mine, whoever owns it.${world ? ` Our mines cover ${Math.round(world.percent)}% of world production.` : ""}`}
-            right={data.ranked && <Link to={`/largest-${slug}-mines`}>Full ranking of {name} mines</Link>}
+            right={data.ranked && <Link to={`/largest-${slug}-mines`}>Full ranking</Link>}
           />
           <DataTable columns={mineColumns({ year: data.year, quarter, unit: mines[0].year.unit, commodity }, setEvidence)} rows={withRank(mines)} rowKey={(row) => row.mine.id} />
         </div>

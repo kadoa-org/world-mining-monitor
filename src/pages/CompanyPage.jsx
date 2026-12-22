@@ -96,7 +96,7 @@ function CompanyRecords({ slug, company, commodities, figures, recent, onOpen })
     <div className="page-section">
       <SectionHeader
         title="Reported figures"
-        subtitle={all ? `${fmtInt(rows.length)} figures, newest first.` : `The newest ${fmtInt(recent.length)} production figures.`}
+        subtitle={all ? `${fmtInt(rows.length)} figures, newest first.` : `The newest ${fmtInt(recent.length)} production figures. The full list adds sales and guidance.`}
         right={<DownloadCsvButton onClick={async () => { const records = await load(); if (records) downloadCsv(`${slug}-production.csv`, toCsv(records)); }} />}
       />
       <FilterSelect
@@ -107,7 +107,7 @@ function CompanyRecords({ slug, company, commodities, figures, recent, onOpen })
       />
       {failed && <p role="alert" className="page-note">The figures of {company} could not load. Try again in a moment.</p>}
       <div className="mt-4"><DataTable rows={rows} rowKey={(r) => r.id} columns={recordColumns(onOpen)} /></div>
-      {!all && figures > recent.length && <p className="page-note"><button type="button" className="dk-btn" onClick={load}>Show all {fmtInt(figures)} figures, sales and guidance included</button></p>}
+      {!all && figures > recent.length && <p className="page-note"><button type="button" className="dk-btn" onClick={load}>Show all {fmtInt(figures)} figures</button></p>}
     </div>
   );
 }
