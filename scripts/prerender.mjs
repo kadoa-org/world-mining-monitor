@@ -128,6 +128,9 @@ async function prerender() {
 
   const indexed = pages.filter((page) => page.index);
   // The date a page's data last changed, not the day of the build.
+  // The health check reads this: the day any published page's data last changed.
+  const generatedAt = Object.values(ledger).map((page) => page.changed).sort().at(-1);
+  write(path.join(DIST, "data/stats.json"), JSON.stringify({ generatedAt }));
   const urls = indexed.map((page) => `<url><loc>${BASE}${page.path}</loc><lastmod>${ledger[page.path].changed}</lastmod></url>`);
   write(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
   write(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
