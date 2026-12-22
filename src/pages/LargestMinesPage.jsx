@@ -54,11 +54,10 @@ export default function LargestMinesPage({ data }) {
       <div className="page-section">
         <SectionHeader
           title={`Ranking by ${calendarYear} output`}
-          subtitle="Each figure is the whole mine's output, not one owner's share. Select a figure to see its source."
+          subtitle={`${data.counted} Each figure is the whole mine's output, not one owner's share. Select a figure to see its source.`}
           right={<Link to={`/commodity/${slug}`}><Dot commodity={commodity} />Production by company</Link>}
         />
         <DataTable columns={columns} rows={withRank(mines)} rowKey={(row) => row.mine.id} />
-        <p className="page-note">{data.counted} A full year is used because more companies publish one than publish each quarter.</p>
       </div>
 
       {groups.length > 0 && (
