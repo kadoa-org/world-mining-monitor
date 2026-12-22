@@ -8,9 +8,8 @@
   "scripts": {
     "build-db": "bun scripts/build-db.js",
     "dev": "vite",
-    "build": "node scripts/build-stats.js && vite build && node scripts/prerender.mjs",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "build-stats": "node scripts/build-stats.js",
     "prerender": "node scripts/prerender.mjs"
   },
   "dependencies": {
@@ -18,10 +17,10 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-leaflet": "^5.0.0",
-    "react-leaflet-cluster": "^4.1.3",
-    "sql.js": "^1.14.1"
+    "react-leaflet-cluster": "^4.1.3"
   },
   "devDependencies": {
+    "sql.js": "^1.14.1",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.0",
     "autoprefixer": "^10.4.20",

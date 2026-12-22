@@ -1,276 +1,113 @@
 import React, { useMemo, useState } from "react";
-import {
-  COMMODITY_COLORS,
-  COMPANY_TICKERS,
-  commodityLabel,
-  comparableQuarterlyPivot,
-  latestProductionQuarter,
-  splitProductionSeriesKey,
-} from "../constants";
-import { latestPerMineCommodity } from "../data";
+import { commodityLabel } from "../constants";
+import { DataTable, FilterSelect } from "../kit";
 import MiningMap from "../MiningMapLoader";
-import {
-  Card,
-  DownloadCsvButton,
-  EvidenceDialog,
-  EvidenceLink,
-  QuarterlySeriesTable,
-  downloadCsv,
-  fmtInt,
-  fmtValue,
-  Link,
-  rowsToCsv,
-  SectionHeader,
-  StatGrid,
-} from "../ui";
+import { loadCompanyRecords } from "../pages";
+import { recordColumns, toCsv } from "../records";
+import { periodKey } from "../periods";
+import { Card, DownloadCsvButton, downloadCsv, EvidenceDialog, fmtInt, fmtValue, Link, periodLabel, SectionHeader, SeriesTable, StatGrid } from "../ui";
+import { KIND } from "./MinesPage";
 
-const CSV_COLUMNS = [
-  ["operation", "operation"],
-  ["commodity", "commodity"],
-  ["product_form", "product_form"],
-  ["metric", "metric"],
-  ["time_period", "period"],
-  ["value_normalized", "value"],
-  ["unit_normalized", "unit"],
-  ["basis", "basis"],
-  ["source_url", "source_url"],
-  ["source_document_name", "source_document_name"],
-  ["source_page", "source_page"],
-  ["source_section", "source_section"],
-  ["source_table", "source_table"],
-  ["source_row", "source_row"],
-  ["source_column", "source_column"],
-  ["source_excerpt", "source_excerpt"],
-  ["reported_value", "reported_value"],
-  ["reported_unit", "reported_unit"],
-  ["reported_period", "reported_period"],
-  ["derived_from", "derived_from"],
-];
-
-const seriesDetailLabel = (value) => value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
-const companySeriesLabel = (series) => {
-  const [commodity, productForm, basis] = splitProductionSeriesKey(series);
-  return [
-    commodityLabel(commodity),
-    productForm ? seriesDetailLabel(productForm) : null,
-    basis && basis !== "unknown" ? seriesDetailLabel(basis) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-};
-
-export default function CompanyPage({ data, slug }) {
-  const { production, mines, mineById, companyBySlug } = data;
-  const company = companyBySlug.get(slug);
-  const [commodity, setCommodity] = useState("all");
-  const [evidenceRecord, setEvidenceRecord] = useState(null);
-
-  const companyProduction = useMemo(() => production.filter((p) => p.company === company), [production, company]);
-  const companyMines = useMemo(() => mines.filter((m) => m.company === company), [mines, company]);
-
-  const commodities = useMemo(
-    () => [...new Set(companyProduction.map((p) => p.commodity))].filter(Boolean).sort(),
-    [companyProduction],
-  );
-
-  const pivot = useMemo(
-    () => comparableQuarterlyPivot(companyProduction, { preferCompanyTotals: true }),
-    [companyProduction],
-  );
-
-  const linkedMineIds = useMemo(() => {
-    const recordsByMine = new Map();
-    for (const record of companyProduction) {
-      if (!record.mine_id) continue;
-      if (!recordsByMine.has(record.mine_id)) recordsByMine.set(record.mine_id, []);
-      recordsByMine.get(record.mine_id).push(record);
-    }
-    return new Set(
-      [...recordsByMine]
-        .filter(([, records]) => comparableQuarterlyPivot(records).quarters.length > 0)
-        .map(([mineId]) => mineId),
-    );
-  }, [companyProduction]);
-
-  const latestQuarter = useMemo(() => latestProductionQuarter(companyProduction) || "--", [companyProduction]);
-
-  const mineProduction = useMemo(() => {
-    const records = latestPerMineCommodity(
-      companyProduction.filter((p) => commodity === "all" || p.commodity === commodity),
-    );
-    const map = new Map();
-    for (const p of records) {
-      if (!p.mine_id || !Number.isFinite(p.value_normalized)) continue;
-      const existing = map.get(p.mine_id) || { total_kt: 0, commodities: {}, units: {}, records: [] };
-      const kt = p.value_normalized;
-      existing.total_kt += kt;
-      existing.commodities[p.commodity] = (existing.commodities[p.commodity] || 0) + kt;
-      if (p.unit_normalized) existing.units[p.commodity] = p.unit_normalized;
-      existing.records.push(p);
-      map.set(p.mine_id, existing);
-    }
-    return map;
-  }, [companyProduction, commodity]);
-
-  const rows = useMemo(() => {
-    const cmp = (tp) => {
-      const q = tp.match(/^Q([1-4]) (\d{4})$/);
-      if (q) return `${q[2]}-${q[1]}-q`;
-      const h = tp.match(/^H([12]) (\d{4})$/);
-      if (h) return `${h[2]}-${h[1]}-h`;
-      const f = tp.match(/^FY\s?(\d{4})$/);
-      if (f) return `${f[1]}-9-f`;
-      return `0-${tp}`;
-    };
-    return companyProduction
-      .filter((p) => commodity === "all" || p.commodity === commodity)
-      .sort((a, b) => cmp(b.time_period).localeCompare(cmp(a.time_period)))
-      .slice(0, 500);
-  }, [companyProduction, commodity]);
-
-  if (!company) {
-    return (
-      <div className="dk-container page-main">
-        <h1 className="dk-h1">Company not found</h1>
-        <p className="text-regular text-ink_muted">
-          No production data for this company. <Link to="/companies">Browse all companies</Link>.
-        </p>
-      </div>
-    );
-  }
-
-  const ticker = COMPANY_TICKERS[company];
-
+export default function CompanyPage({ data }) {
+  const [evidence, setEvidence] = useState(null);
+  const { company, slug, ticker, commodities, mines, years, quarterly, figures } = data;
+  const points = useMemo(() => mines.map((mine) => ({ mine, values: mine.output.length ? mine.output : mine.commodities.map((commodity) => ({ commodity })) })), [mines]);
+  const table = (series) => <SeriesTable {...series} onOpen={setEvidence} />;
   return (
     <div className="dk-container page-main">
-      {evidenceRecord ? (
-        <EvidenceDialog record={evidenceRecord} onClose={() => setEvidenceRecord(null)} />
-      ) : null}
-      <p className="page-breadcrumb">
-        <Link to="/companies">Companies</Link> / {company}
-      </p>
-      <h1 className="dk-h1">
-        {company}
-        {ticker && <span className="ml-3 text-large text-ink_faint font-normal align-middle">{ticker}</span>}
-      </h1>
-      <p className="page-lede">
-        Mine-level production volumes extracted from {company}'s quarterly and annual reports.
-      </p>
+      {evidence && <EvidenceDialog record={{ company, ...evidence }} onClose={() => setEvidence(null)} />}
+      <p className="page-breadcrumb"><Link to="/companies">Companies</Link> / {company}</p>
+      <h1 className="dk-h1">{company} production</h1>
+      <p className="page-lede">Output by mine and commodity, taken from the company's quarterly and annual reports.</p>
 
       <StatGrid
         items={[
-          { label: "Mines & operations", value: fmtInt(companyMines.length) },
-          { label: "Commodities", value: fmtInt(commodities.length) },
-          { label: "Production records", value: fmtInt(companyProduction.length) },
-          { label: "Latest quarter", value: latestQuarter },
+          { label: "Ticker", value: ticker || "Not listed here" },
+          { label: "Mines and plants", value: fmtInt(mines.length) },
+          { label: "Figures", value: fmtInt(figures) },
+          { label: "Latest quarter", value: data.latest ?? "None" },
         ]}
       />
 
-      {companyMines.length > 0 && (
+      {years && (
         <div className="page-section">
-          <SectionHeader title="Operations map" />
-          <Card className="overflow-hidden">
-            <MiningMap
-              mines={companyMines.filter((m) => mineProduction.has(m.id))}
-              mineProduction={mineProduction}
-              height={380}
-              scaleByOutput={commodity !== "all"}
-            />
-          </Card>
+          <SectionHeader title="Production by year" subtitle="Calendar years. The company's own share where it publishes one." />
+          {table(years)}
         </div>
       )}
-
-      {pivot.quarters.length > 0 && (
+      {quarterly && (
         <div className="page-section">
-          <SectionHeader
-            title="Production by quarter"
-            subtitle="Comparable volumes by commodity, product form, and reporting basis"
+          <SectionHeader title="Production by quarter" subtitle="Company totals by product and basis; the sum of its mines where it publishes no total." />
+          {table(quarterly)}
+        </div>
+      )}
+      {!years && !quarterly && <p className="page-section">{company} publishes no production total by quarter or year. The figures it does publish are below.</p>}
+
+      {mines.length > 0 && (
+        <div className="page-section">
+          <SectionHeader title="Mines and plants" subtitle={`Output in ${periodLabel(data.year)} is the whole mine's; the share is what ${company} owns.`} />
+          <DataTable
+            rows={mines}
+            rowKey={(mine) => mine.id}
+            columns={[
+              { key: "name", header: "Name", render: (mine) => <Link to={`/mine/${mine.id}`}>{mine.name}</Link> },
+              { key: "kind", header: "Type", hideBelow: "md", render: (mine) => KIND[mine.kind] },
+              { key: "country", header: "Country", hideBelow: "sm" },
+              { key: "share", header: "Share", align: "right", render: (mine) => (mine.share === null ? "Not known" : `${mine.share}%`) },
+              {
+                key: "output", header: `Output, ${periodLabel(data.year)}`, align: "right",
+                render: (mine) => (mine.output.length
+                  ? mine.output.map((o) => <span key={o.commodity} className="block whitespace-nowrap">{fmtValue(o.value)} {o.unit} {o.counts ?? commodityLabel(o.commodity).toLowerCase()}</span>)
+                  : <span className="text-ink_muted">Not disclosed</span>),
+              },
+            ]}
           />
-          <Card className="overflow-hidden">
-            <QuarterlySeriesTable
-              pivot={pivot}
-              labelFor={companySeriesLabel}
-              colorFor={(series) => COMMODITY_COLORS[splitProductionSeriesKey(series)[0]] || "#6b7280"}
-            />
-          </Card>
+          <Card className="overflow-hidden mt-5"><MiningMap points={points} height={380} /></Card>
         </div>
       )}
 
-      <div className="page-section">
-        <SectionHeader
-          title="Production by period"
-          subtitle={`${fmtInt(rows.length)} most recent records`}
-          right={
-            <span className="flex items-center gap-2">
-              <select
-                value={commodity}
-                onChange={(e) => setCommodity(e.target.value)}
-                className="h-8 px-2 text-small border border-stroke rounded-md bg-white focus:outline-none focus:border-accent"
-                aria-label="Commodity"
-              >
-                <option value="all">All commodities</option>
-                {commodities.map((c) => (
-                  <option key={c} value={c}>
-                    {commodityLabel(c)}
-                  </option>
-                ))}
-              </select>
-              <DownloadCsvButton
-                onClick={() => downloadCsv(`${slug}-production.csv`, rowsToCsv(CSV_COLUMNS, companyProduction))}
-              />
-            </span>
-          }
-        />
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <div className="min-w-[1120px]">
-              <div className="grid gap-3 px-4 grid-cols-[minmax(180px,1fr)_120px_140px_90px_120px_80px_110px_70px] text-mini font-medium text-ink_muted min-h-9 py-2 items-center border-b border-stroke">
-                <span>Operation</span>
-                <span>Commodity</span>
-                <span>Metric</span>
-                <span>Period</span>
-                <span className="text-right">Value</span>
-                <span>Unit</span>
-                <span>Basis</span>
-                <span>Source</span>
-              </div>
-              <div className="text-small [&>*:nth-child(even)]:bg-muted/30">
-                {rows.map((r, i) => (
-                  <div
-                    key={`${r.operation}-${r.commodity}-${r.metric}-${r.time_period}-${i}`}
-                    className="grid gap-3 px-4 grid-cols-[minmax(180px,1fr)_120px_140px_90px_120px_80px_110px_70px] min-h-10 py-2 items-center border-b border-stroke_soft last:border-b-0"
-                  >
-                    <span className="truncate">
-                      {r.mine_id && mineById.has(r.mine_id) && linkedMineIds.has(r.mine_id) ? (
-                        <Link to={`/mine/${r.mine_id}`}>{r.operation || mineById.get(r.mine_id).name}</Link>
-                      ) : (
-                        r.operation || "--"
-                      )}
-                    </span>
-                    <span className="flex items-center gap-1.5 truncate">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: COMMODITY_COLORS[r.commodity] || "#6b7280" }}
-                      />
-                      <span className="truncate">{r.commodity?.replace(/_/g, " ")}</span>
-                    </span>
-                    <span className="text-ink_muted truncate" title={r.metric}>{r.metric}</span>
-                    <span className="tabular-nums truncate" title={r.time_period}>{r.time_period}</span>
-                    <span className="text-right tabular-nums font-medium whitespace-nowrap">
-                      {fmtValue(r.value_normalized ?? r.value)}
-                    </span>
-                    <span className="text-ink_muted whitespace-nowrap">{r.unit_normalized || r.unit}</span>
-                    <span className="text-ink_muted truncate">{r.basis || "--"}</span>
-                    <span>
-                      <EvidenceLink record={r} onOpen={setEvidenceRecord} />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
+      <CompanyRecords {...{ slug, company, commodities, figures, onOpen: setEvidence }} recent={data.records} />
+    </div>
+  );
+}
+
+/** The newest figures come with the page; all of them load when a reader asks for more, filters or downloads. */
+function CompanyRecords({ slug, company, commodities, figures, recent, onOpen }) {
+  const [all, setAll] = useState(null);
+  const [commodity, setCommodity] = useState("");
+  const [failed, setFailed] = useState(false);
+  const load = async () => {
+    try {
+      const records = all ?? (await loadCompanyRecords(slug));
+      setAll(records);
+      setFailed(false);
+      return records;
+    } catch (error) {
+      console.error("Company figures unavailable", error);
+      setFailed(true);
+      return null;
+    }
+  };
+  const rows = useMemo(
+    () => (all ? all.filter((r) => !commodity || r.commodity === commodity).sort((a, b) => periodKey(b.period).localeCompare(periodKey(a.period))) : recent),
+    [all, commodity, recent],
+  );
+  return (
+    <div className="page-section">
+      <SectionHeader
+        title="Reported figures"
+        subtitle={all ? `${fmtInt(rows.length)} figures, newest first.` : `The newest ${fmtInt(recent.length)} production figures.`}
+        right={<DownloadCsvButton onClick={async () => { const records = await load(); if (records) downloadCsv(`${slug}-production.csv`, toCsv(records)); }} />}
+      />
+      <FilterSelect
+        label="Commodity"
+        value={commodity}
+        onChange={(value) => { setCommodity(value); load(); }}
+        options={[["", "All commodities"], ...commodities.map((c) => [c, commodityLabel(c)])]}
+      />
+      {failed && <p role="alert" className="page-note">The figures of {company} could not load. Try again in a moment.</p>}
+      <div className="mt-4"><DataTable rows={rows} rowKey={(r) => r.id} columns={recordColumns(onOpen)} /></div>
+      {!all && figures > recent.length && <p className="page-note"><button type="button" className="dk-btn" onClick={load}>Show all {fmtInt(figures)} figures, sales and guidance included</button></p>}
     </div>
   );
 }

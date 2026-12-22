@@ -1,5 +1,4 @@
-import React, { useEffect } from "react";
-import { useMiningData } from "./data";
+import React from "react";
 import { SiteFooter } from "./kit";
 import Masthead from "./Masthead";
 import AboutPage from "./pages/AboutPage";
@@ -10,96 +9,34 @@ import CompanyPage from "./pages/CompanyPage";
 import LargestMinesPage from "./pages/LargestMinesPage";
 import MinePage from "./pages/MinePage";
 import MinesPage from "./pages/MinesPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
 import ProductionPage from "./pages/ProductionPage";
-import { useRoute } from "./router";
-import { useDatabase } from "./useDatabase";
+import { useLocation } from "./router";
 
-// Every route except About renders from the SQLite dataset.
-const ROUTES_NEEDING_DB = new Set(["overview", "production", "companies", "commodities", "company", "commodity", "mine", "mines", "largestMines"]);
+const PAGES = {
+  overview: OverviewPage,
+  production: ProductionPage,
+  companies: CompaniesPage,
+  commodities: CommoditiesPage,
+  mines: MinesPage,
+  about: AboutPage,
+  largestMines: LargestMinesPage,
+  commodity: CommodityPage,
+  company: CompanyPage,
+  mine: MinePage,
+  notFound: NotFoundPage,
+};
 
-function LoadingScreen() {
-  return (
-    <div className="dk-container page-main" aria-busy="true">
-      <p role="status">Loading mining data…</p>
-      <div aria-hidden="true">
-        <div className="h-4 w-40 bg-muted rounded mb-4" />
-        <div className="h-10 w-3/4 bg-muted rounded mb-3" />
-        <div className="h-4 w-2/3 bg-muted rounded mb-8" />
-        <div className="border border-[#b1b4b6] bg-white overflow-hidden">
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-stroke">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="px-4 py-4 sm:px-5">
-                <div className="h-3 w-16 max-w-full bg-muted rounded mb-3" />
-                <div className="h-6 w-20 max-w-full bg-muted rounded" />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="mt-8 h-6 w-64 bg-muted rounded" />
-        <div className="mt-4 border border-[#b1b4b6] bg-white p-4 h-[520px]" />
-      </div>
-    </div>
-  );
-}
-
-function ErrorScreen({ error }) {
-  return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-large font-semibold text-ink mb-[15px] text-balance">Could not load the dataset</h1>
-        <p className="text-small text-ink_muted">{String(error?.message ?? error)}</p>
-      </div>
-    </div>
-  );
-}
-
-export default function App({ initialPage = null }) {
-  const route = useRoute(initialPage?.route);
-  const needsDb = ROUTES_NEEDING_DB.has(route.name);
-  const matchesInitialRoute = initialPage?.route.name === route.name && initialPage?.route.slug === route.slug;
-  const initialData = initialPage?.complete || matchesInitialRoute ? initialPage?.data : null;
-  const { db, error } = useDatabase(needsDb && !initialData);
-  const data = useMiningData(db, initialData);
-  const pageReady = !needsDb || Boolean(data);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [route.name, route.slug]);
-
-  // Self-referencing canonical on every route: prerendered pages carry the
-  // right canonical statically, but client-rendered long-tail routes inherit
-  // index.html's homepage canonical unless re-pointed here.
-  useEffect(() => {
-    let link = document.head.querySelector('link[rel="canonical"]');
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "canonical";
-      document.head.appendChild(link);
-    }
-    link.href = `${window.location.origin}${window.location.pathname}`;
-  }, [route.name, route.slug]);
-
+export default function App({ initial }) {
+  const { route, page } = useLocation(initial);
+  const Page = PAGES[route.name];
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <Masthead route={route} />
-      {needsDb && !pageReady ? (
-        error ? <ErrorScreen error={error} /> : <LoadingScreen />
-      ) : (
-        <>
-          {route.name === "overview" && <OverviewPage data={data} />}
-          {route.name === "production" && <ProductionPage data={data} initialQuery={route.query} />}
-          {route.name === "companies" && <CompaniesPage data={data} />}
-          {route.name === "commodities" && <CommoditiesPage data={data} />}
-          {route.name === "company" && <CompanyPage data={data} slug={route.slug} />}
-          {route.name === "mine" && <MinePage data={data} slug={route.slug} />}
-          {route.name === "mines" && <MinesPage data={data} />}
-          {route.name === "largestMines" && <LargestMinesPage data={data} slug={route.slug} />}
-          {route.name === "commodity" && <CommodityPage data={data} slug={route.slug} />}
-          {route.name === "about" && <AboutPage />}
-        </>
-      )}
-      {pageReady && <SiteFooter current="mining" />}
+      {/* Keyed by path, so a page's filters and open dialogs do not carry over to the next one. */}
+      <Page key={route.path} data={page.data} query={route.query} />
+      <SiteFooter current="mining" />
     </div>
   );
 }

@@ -1,0 +1,1934 @@
+{
+ "": {
+  "hash": "c793d9f03b83",
+  "changed": "2026-12-22"
+ },
+ "/about": {
+  "hash": "d43b4d03ad01",
+  "changed": "2026-12-22"
+ },
+ "/commodities": {
+  "hash": "630206cb95e2",
+  "changed": "2026-12-22"
+ },
+ "/commodity/alumina": {
+  "hash": "f860c609b89b",
+  "changed": "2026-12-22"
+ },
+ "/commodity/aluminium": {
+  "hash": "67e126edad89",
+  "changed": "2026-12-22"
+ },
+ "/commodity/bauxite": {
+  "hash": "ccf0099ba0f8",
+  "changed": "2026-12-22"
+ },
+ "/commodity/chromite": {
+  "hash": "4b55bc47a01a",
+  "changed": "2026-12-22"
+ },
+ "/commodity/coal": {
+  "hash": "2c2c1ecb0615",
+  "changed": "2026-12-22"
+ },
+ "/commodity/cobalt": {
+  "hash": "2213a509af34",
+  "changed": "2026-12-22"
+ },
+ "/commodity/copper": {
+  "hash": "2870dd8296a4",
+  "changed": "2026-12-22"
+ },
+ "/commodity/diamonds": {
+  "hash": "e0c669282203",
+  "changed": "2026-12-22"
+ },
+ "/commodity/ductile-iron": {
+  "hash": "cb3679bec698",
+  "changed": "2026-12-22"
+ },
+ "/commodity/gold": {
+  "hash": "26f0bd7a5530",
+  "changed": "2026-12-22"
+ },
+ "/commodity/iron-ore": {
+  "hash": "e5423fff33e7",
+  "changed": "2026-12-22"
+ },
+ "/commodity/lead": {
+  "hash": "0013fb052861",
+  "changed": "2026-12-22"
+ },
+ "/commodity/lithium": {
+  "hash": "09a76e5504b1",
+  "changed": "2026-12-22"
+ },
+ "/commodity/manganese": {
+  "hash": "1517101ae467",
+  "changed": "2026-12-22"
+ },
+ "/commodity/mined-metal": {
+  "hash": "41fdc64cbf2e",
+  "changed": "2026-12-22"
+ },
+ "/commodity/mineral-sands": {
+  "hash": "a458e74f97d8",
+  "changed": "2026-12-22"
+ },
+ "/commodity/molybdenum": {
+  "hash": "9024b0b6cbc6",
+  "changed": "2026-12-22"
+ },
+ "/commodity/nickel": {
+  "hash": "e335e526ece4",
+  "changed": "2026-12-22"
+ },
+ "/commodity/niobium": {
+  "hash": "f1755f4e4917",
+  "changed": "2026-12-22"
+ },
+ "/commodity/pgm": {
+  "hash": "904128df324a",
+  "changed": "2026-12-22"
+ },
+ "/commodity/phosphate": {
+  "hash": "16e280cd0e50",
+  "changed": "2026-12-22"
+ },
+ "/commodity/pig-iron": {
+  "hash": "3f48efea27e5",
+  "changed": "2026-12-22"
+ },
+ "/commodity/refined-metal": {
+  "hash": "ab1420835dfc",
+  "changed": "2026-12-22"
+ },
+ "/commodity/saleable-metal": {
+  "hash": "52d6104ecf69",
+  "changed": "2026-12-22"
+ },
+ "/commodity/salt-slags-and-spl": {
+  "hash": "17125fd8ad47",
+  "changed": "2026-12-22"
+ },
+ "/commodity/silver": {
+  "hash": "daaedea08176",
+  "changed": "2026-12-22"
+ },
+ "/commodity/steel-dust": {
+  "hash": "151366bd0c2d",
+  "changed": "2026-12-22"
+ },
+ "/commodity/titanium-dioxide": {
+  "hash": "0f3c52b0166a",
+  "changed": "2026-12-22"
+ },
+ "/commodity/tungsten": {
+  "hash": "026cc3c38108",
+  "changed": "2026-12-22"
+ },
+ "/commodity/uranium": {
+  "hash": "eabada6d4540",
+  "changed": "2026-12-22"
+ },
+ "/commodity/zinc": {
+  "hash": "324bb5c2e14d",
+  "changed": "2026-12-22"
+ },
+ "/companies": {
+  "hash": "42c32c5ba097",
+  "changed": "2026-12-22"
+ },
+ "/company/agnico-eagle": {
+  "hash": "f18d795b0365",
+  "changed": "2026-12-22"
+ },
+ "/company/alcoa": {
+  "hash": "6583b25acfa3",
+  "changed": "2026-12-22"
+ },
+ "/company/alro-sa": {
+  "hash": "5be5789878c2",
+  "changed": "2026-12-22"
+ },
+ "/company/aluminium-bahrain": {
+  "hash": "619000a90e8a",
+  "changed": "2026-12-22"
+ },
+ "/company/aluminum-corp-of-china-ltd": {
+  "hash": "a3a790411d12",
+  "changed": "2026-12-22"
+ },
+ "/company/amman-mineral": {
+  "hash": "4e7962d83768",
+  "changed": "2026-12-22"
+ },
+ "/company/anglo-american": {
+  "hash": "73ff80821c3f",
+  "changed": "2026-12-22"
+ },
+ "/company/anglogold-ashanti": {
+  "hash": "ffa760ce4fcf",
+  "changed": "2026-12-22"
+ },
+ "/company/antofagasta": {
+  "hash": "5cd21d677be4",
+  "changed": "2026-12-22"
+ },
+ "/company/aurubis": {
+  "hash": "43941ec75232",
+  "changed": "2026-12-22"
+ },
+ "/company/barrick-gold": {
+  "hash": "3ef6830b76c6",
+  "changed": "2026-12-22"
+ },
+ "/company/befesa-sa": {
+  "hash": "8a504f0f3d57",
+  "changed": "2026-12-22"
+ },
+ "/company/bhp": {
+  "hash": "82ad284a624b",
+  "changed": "2026-12-22"
+ },
+ "/company/boliden": {
+  "hash": "31fe7d7ad624",
+  "changed": "2026-12-22"
+ },
+ "/company/cameco": {
+  "hash": "82df754c8b6d",
+  "changed": "2026-12-22"
+ },
+ "/company/centerra-gold": {
+  "hash": "80146ea7b9f4",
+  "changed": "2026-12-22"
+ },
+ "/company/century-aluminum": {
+  "hash": "13fe334d6421",
+  "changed": "2026-12-22"
+ },
+ "/company/chengtun-mining-group-co-ltd": {
+  "hash": "46b13b712aa3",
+  "changed": "2026-12-22"
+ },
+ "/company/china-daye": {
+  "hash": "e2f25c867cf6",
+  "changed": "2026-12-22"
+ },
+ "/company/china-hongqiao": {
+  "hash": "10a1ab2a8229",
+  "changed": "2026-12-22"
+ },
+ "/company/china-molybdenum": {
+  "hash": "e37b526478ee",
+  "changed": "2026-12-22"
+ },
+ "/company/cnmc": {
+  "hash": "9a0b80051ec4",
+  "changed": "2026-12-22"
+ },
+ "/company/coeur-mining": {
+  "hash": "471a64a7c9f0",
+  "changed": "2026-12-22"
+ },
+ "/company/compania-de-minas-buenaventura": {
+  "hash": "388739b711fa",
+  "changed": "2026-12-22"
+ },
+ "/company/eramet": {
+  "hash": "975035b258e7",
+  "changed": "2026-12-22"
+ },
+ "/company/evolution-mining": {
+  "hash": "f916e14f7a18",
+  "changed": "2026-12-22"
+ },
+ "/company/first-quantum-minerals": {
+  "hash": "e5f5505fa85a",
+  "changed": "2026-12-22"
+ },
+ "/company/fortescue": {
+  "hash": "1095009eb11c",
+  "changed": "2026-12-22"
+ },
+ "/company/freeport-mcmoran": {
+  "hash": "67a441a76c06",
+  "changed": "2026-12-22"
+ },
+ "/company/fresnillo": {
+  "hash": "81fde15def96",
+  "changed": "2026-12-22"
+ },
+ "/company/glencore": {
+  "hash": "baa38af4ce2e",
+  "changed": "2026-12-22"
+ },
+ "/company/gold-fields": {
+  "hash": "d066c3ccf59b",
+  "changed": "2026-12-22"
+ },
+ "/company/hindalco": {
+  "hash": "c1acfd313bd8",
+  "changed": "2026-12-22"
+ },
+ "/company/hindustan-zinc": {
+  "hash": "13a62cbc7118",
+  "changed": "2026-12-22"
+ },
+ "/company/hudbay-minerals": {
+  "hash": "d109aadf1b88",
+  "changed": "2026-12-22"
+ },
+ "/company/industrias-penoles": {
+  "hash": "8c174597b60e",
+  "changed": "2026-12-22"
+ },
+ "/company/ivanhoe-mines": {
+  "hash": "b3d7c09e3dcd",
+  "changed": "2026-12-22"
+ },
+ "/company/jiangxi-copper": {
+  "hash": "3cf854bf0a78",
+  "changed": "2026-12-22"
+ },
+ "/company/jinchuan": {
+  "hash": "5200458d96e2",
+  "changed": "2026-12-22"
+ },
+ "/company/jubilee-metals-group-plc": {
+  "hash": "9d024d526973",
+  "changed": "2026-12-22"
+ },
+ "/company/kaiser-aluminum": {
+  "hash": "081be80e799a",
+  "changed": "2026-12-22"
+ },
+ "/company/kaz-minerals": {
+  "hash": "c59a513a312a",
+  "changed": "2026-12-22"
+ },
+ "/company/kghm": {
+  "hash": "d14002514fe8",
+  "changed": "2026-12-22"
+ },
+ "/company/kinross-gold": {
+  "hash": "c9b726d7469f",
+  "changed": "2026-12-22"
+ },
+ "/company/korea-zinc": {
+  "hash": "522d42c2bb1b",
+  "changed": "2026-12-22"
+ },
+ "/company/lundin-gold": {
+  "hash": "17d3cbf185be",
+  "changed": "2026-12-22"
+ },
+ "/company/lundin-mining": {
+  "hash": "f182ef3bf107",
+  "changed": "2026-12-22"
+ },
+ "/company/maaden": {
+  "hash": "2d1c5243b9da",
+  "changed": "2026-12-22"
+ },
+ "/company/merdeka-copper-gold": {
+  "hash": "9e8f7dc734c6",
+  "changed": "2026-12-22"
+ },
+ "/company/mmg-limited": {
+  "hash": "6f83401eb0a2",
+  "changed": "2026-12-22"
+ },
+ "/company/national-aluminium-co-ltd": {
+  "hash": "f7d9207b7987",
+  "changed": "2026-12-22"
+ },
+ "/company/new-gold": {
+  "hash": "6812c0604b2b",
+  "changed": "2026-12-22"
+ },
+ "/company/newmont": {
+  "hash": "4773ce66016f",
+  "changed": "2026-12-22"
+ },
+ "/company/nexa-resources": {
+  "hash": "328d6173fd25",
+  "changed": "2026-12-22"
+ },
+ "/company/nickel-industries": {
+  "hash": "6beb35bbef7c",
+  "changed": "2026-12-22"
+ },
+ "/company/nornickel": {
+  "hash": "add302a07074",
+  "changed": "2026-12-22"
+ },
+ "/company/norsk-hydro": {
+  "hash": "f621deea8451",
+  "changed": "2026-12-22"
+ },
+ "/company/northern-star-resources": {
+  "hash": "e12553261cac",
+  "changed": "2026-12-22"
+ },
+ "/company/pan-american-silver": {
+  "hash": "e3b53da38ccf",
+  "changed": "2026-12-22"
+ },
+ "/company/press-metal-aluminium-holdings-bhd": {
+  "hash": "35fbe63b770a",
+  "changed": "2026-12-22"
+ },
+ "/company/pt-aneka-tambang": {
+  "hash": "d0f468689c5d",
+  "changed": "2026-12-22"
+ },
+ "/company/rio-tinto": {
+  "hash": "c9bee2c33475",
+  "changed": "2026-12-22"
+ },
+ "/company/rusal": {
+  "hash": "56f257fed90a",
+  "changed": "2026-12-22"
+ },
+ "/company/sandfire-resources": {
+  "hash": "ac6b8f57268d",
+  "changed": "2026-12-22"
+ },
+ "/company/sibanye-stillwater": {
+  "hash": "c4a47bba6cf4",
+  "changed": "2026-12-22"
+ },
+ "/company/south32": {
+  "hash": "87eaaeba7434",
+  "changed": "2026-12-22"
+ },
+ "/company/southern-copper": {
+  "hash": "ea535600f99d",
+  "changed": "2026-12-22"
+ },
+ "/company/sqm": {
+  "hash": "0f801f10857e",
+  "changed": "2026-12-22"
+ },
+ "/company/teck-resources": {
+  "hash": "e6dfd1c86444",
+  "changed": "2026-12-22"
+ },
+ "/company/tongling-nonferrous-metals-group-co-ltd": {
+  "hash": "3e4c1b059a3c",
+  "changed": "2026-12-22"
+ },
+ "/company/vale-sa": {
+  "hash": "2b55bb5b978c",
+  "changed": "2026-12-22"
+ },
+ "/company/vedanta": {
+  "hash": "0689caedb072",
+  "changed": "2026-12-22"
+ },
+ "/company/zijin-mining": {
+  "hash": "634bd5fc2b1b",
+  "changed": "2026-12-22"
+ },
+ "/largest-copper-mines": {
+  "hash": "3dfff065d3d0",
+  "changed": "2026-12-22"
+ },
+ "/largest-gold-mines": {
+  "hash": "0c97acd36bc7",
+  "changed": "2026-12-22"
+ },
+ "/largest-iron-ore-mines": {
+  "hash": "770a7b5b019a",
+  "changed": "2026-12-22"
+ },
+ "/largest-lead-mines": {
+  "hash": "309d3cfc0b4c",
+  "changed": "2026-12-22"
+ },
+ "/largest-lithium-mines": {
+  "hash": "9c245dcbdbd5",
+  "changed": "2026-12-22"
+ },
+ "/largest-molybdenum-mines": {
+  "hash": "6b865c0391c6",
+  "changed": "2026-12-22"
+ },
+ "/largest-nickel-mines": {
+  "hash": "0b2d11cde8fd",
+  "changed": "2026-12-22"
+ },
+ "/largest-pgm-mines": {
+  "hash": "46bfadd497eb",
+  "changed": "2026-12-22"
+ },
+ "/largest-silver-mines": {
+  "hash": "1e9d0f286aeb",
+  "changed": "2026-12-22"
+ },
+ "/largest-zinc-mines": {
+  "hash": "265e633da6c5",
+  "changed": "2026-12-22"
+ },
+ "/mine/agnew": {
+  "hash": "2dd0035ed55c",
+  "changed": "2026-12-22"
+ },
+ "/mine/ahafo-north": {
+  "hash": "4feabaaa6539",
+  "changed": "2026-12-22"
+ },
+ "/mine/aitik": {
+  "hash": "6542752989f2",
+  "changed": "2026-12-22"
+ },
+ "/mine/aktogay": {
+  "hash": "079c1ccf9032",
+  "changed": "2026-12-22"
+ },
+ "/mine/alro-slatina": {
+  "hash": "a90ac53e0697",
+  "changed": "2026-12-22"
+ },
+ "/mine/amandelbult": {
+  "hash": "6e76ee846e66",
+  "changed": "2026-12-22"
+ },
+ "/mine/ambatovy": {
+  "hash": "2fc336bf5fa3",
+  "changed": "2026-12-22"
+ },
+ "/mine/andina": {
+  "hash": "bf35932c61a0",
+  "changed": "2026-12-22"
+ },
+ "/mine/angel-nickel": {
+  "hash": "039f1736e104",
+  "changed": "2026-12-22"
+ },
+ "/mine/antamina": {
+  "hash": "a0cca87f58b1",
+  "changed": "2026-12-22"
+ },
+ "/mine/antapaccay": {
+  "hash": "ae0dc9921c7a",
+  "changed": "2026-12-22"
+ },
+ "/mine/antucoya": {
+  "hash": "9882e938f9dc",
+  "changed": "2026-12-22"
+ },
+ "/mine/aripuana": {
+  "hash": "1b5036133b0f",
+  "changed": "2026-12-22"
+ },
+ "/mine/atacama-albemarle": {
+  "hash": "d534fdc5f711",
+  "changed": "2026-12-22"
+ },
+ "/mine/atacama-sqm": {
+  "hash": "5d3041d761e9",
+  "changed": "2026-12-22"
+ },
+ "/mine/atacocha": {
+  "hash": "dc5c419963e4",
+  "changed": "2026-12-22"
+ },
+ "/mine/bagdad": {
+  "hash": "d28d0da080ff",
+  "changed": "2026-12-22"
+ },
+ "/mine/balco": {
+  "hash": "eb40d4efb74b",
+  "changed": "2026-12-22"
+ },
+ "/mine/bald-mountain": {
+  "hash": "b7c3481001a6",
+  "changed": "2026-12-22"
+ },
+ "/mine/barro-alto": {
+  "hash": "b8e5fb6d512d",
+  "changed": "2026-12-22"
+ },
+ "/mine/batu-hijau": {
+  "hash": "7d5a6137a2ec",
+  "changed": "2026-12-22"
+ },
+ "/mine/beerse": {
+  "hash": "55c14cee71e0",
+  "changed": "2026-12-22"
+ },
+ "/mine/befesa-duisburg": {
+  "hash": "f820963cc5b5",
+  "changed": "2026-12-22"
+ },
+ "/mine/bhp-nickel-west": {
+  "hash": "ecd45e66d3d6",
+  "changed": "2026-12-22"
+ },
+ "/mine/bhp-olympic-dam": {
+  "hash": "258c2082f23f",
+  "changed": "2026-12-22"
+ },
+ "/mine/bhp-spence": {
+  "hash": "c1c131203ab2",
+  "changed": "2026-12-22"
+ },
+ "/mine/bhp-waio": {
+  "hash": "d34cb163e029",
+  "changed": "2026-12-22"
+ },
+ "/mine/bingham-canyon": {
+  "hash": "2c2dab41c4c5",
+  "changed": "2026-12-22"
+ },
+ "/mine/black-butte": {
+  "hash": "664b3a5c5d8d",
+  "changed": "2026-12-22"
+ },
+ "/mine/blagodatnoye": {
+  "hash": "7102d077b80f",
+  "changed": "2026-12-22"
+ },
+ "/mine/boliden-area": {
+  "hash": "2195d53f8465",
+  "changed": "2026-12-22"
+ },
+ "/mine/booysendal": {
+  "hash": "2efa022c1dae",
+  "changed": "2026-12-22"
+ },
+ "/mine/bozshakol": {
+  "hash": "6a82381e6d11",
+  "changed": "2026-12-22"
+ },
+ "/mine/brazil-alumina": {
+  "hash": "9da7068de2c3",
+  "changed": "2026-12-22"
+ },
+ "/mine/brucejack": {
+  "hash": "0068055bcb65",
+  "changed": "2026-12-22"
+ },
+ "/mine/buenavista": {
+  "hash": "85d93c5761a3",
+  "changed": "2026-12-22"
+ },
+ "/mine/bulyanhulu": {
+  "hash": "5bc834e3a03a",
+  "changed": "2026-12-22"
+ },
+ "/mine/bystrinskoye": {
+  "hash": "df4f8a5eb5b7",
+  "changed": "2026-12-22"
+ },
+ "/mine/canadian-malartic": {
+  "hash": "46edb3ee3645",
+  "changed": "2026-12-22"
+ },
+ "/mine/carlin": {
+  "hash": "dedb35649780",
+  "changed": "2026-12-22"
+ },
+ "/mine/carmen-de-andacollo": {
+  "hash": "603949c043b7",
+  "changed": "2026-12-22"
+ },
+ "/mine/carosue-dam": {
+  "hash": "4bce049da5d7",
+  "changed": "2026-12-22"
+ },
+ "/mine/carrapateena": {
+  "hash": "398844701c5e",
+  "changed": "2026-12-22"
+ },
+ "/mine/caserones": {
+  "hash": "ff37541d2c9a",
+  "changed": "2026-12-22"
+ },
+ "/mine/cauchari-olaroz": {
+  "hash": "5e188cf56a01",
+  "changed": "2026-12-22"
+ },
+ "/mine/cayeli": {
+  "hash": "0fa9268ad3d9",
+  "changed": "2026-12-22"
+ },
+ "/mine/centenario": {
+  "hash": "89114c36af67",
+  "changed": "2026-12-22"
+ },
+ "/mine/centinela": {
+  "hash": "14f30df8f4e9",
+  "changed": "2026-12-22"
+ },
+ "/mine/century-iceland": {
+  "hash": "3bd889f41a0d",
+  "changed": "2026-12-22"
+ },
+ "/mine/century-jamalco": {
+  "hash": "57457f27213c",
+  "changed": "2026-12-22"
+ },
+ "/mine/cerro-corona": {
+  "hash": "06531a9d9c97",
+  "changed": "2026-12-22"
+ },
+ "/mine/cerro-moro": {
+  "hash": "bfa1a5e86b21",
+  "changed": "2026-12-22"
+ },
+ "/mine/cerro-vanguardia": {
+  "hash": "961d1420f417",
+  "changed": "2026-12-22"
+ },
+ "/mine/chapada": {
+  "hash": "13aa04fbf622",
+  "changed": "2026-12-22"
+ },
+ "/mine/chino": {
+  "hash": "007692299ec3",
+  "changed": "2026-12-22"
+ },
+ "/mine/chuquicamata": {
+  "hash": "8072748ecdc9",
+  "changed": "2026-12-22"
+ },
+ "/mine/cienega": {
+  "hash": "cded04fe690f",
+  "changed": "2026-12-22"
+ },
+ "/mine/cmoc-brazil": {
+  "hash": "580b305b266d",
+  "changed": "2026-12-22"
+ },
+ "/mine/cmoc-china": {
+  "hash": "bfb719af9a8b",
+  "changed": "2026-12-22"
+ },
+ "/mine/cnmc-luanshya": {
+  "hash": "3d22805f09d6",
+  "changed": "2026-12-22"
+ },
+ "/mine/cobre-panama": {
+  "hash": "ab7d5642c5e3",
+  "changed": "2026-12-22"
+ },
+ "/mine/codemin": {
+  "hash": "db618775d0af",
+  "changed": "2026-12-22"
+ },
+ "/mine/coimolache": {
+  "hash": "7e5f98a52bf1",
+  "changed": "2026-12-22"
+ },
+ "/mine/collahuasi": {
+  "hash": "992563e41f41",
+  "changed": "2026-12-22"
+ },
+ "/mine/copper-mountain": {
+  "hash": "5ae36b7e797d",
+  "changed": "2026-12-22"
+ },
+ "/mine/cortez": {
+  "hash": "3991dda7f679",
+  "changed": "2026-12-22"
+ },
+ "/mine/cote-gold": {
+  "hash": "abe97f48f48a",
+  "changed": "2026-12-22"
+ },
+ "/mine/cowal": {
+  "hash": "19b53167ec1f",
+  "changed": "2026-12-22"
+ },
+ "/mine/cuajone": {
+  "hash": "af8564f4046c",
+  "changed": "2026-12-22"
+ },
+ "/mine/cuiaba": {
+  "hash": "8e9fb4b364dd",
+  "changed": "2026-12-22"
+ },
+ "/mine/cukaru-peki": {
+  "hash": "1d38e8bed0be",
+  "changed": "2026-12-22"
+ },
+ "/mine/damang": {
+  "hash": "e8ae8cead953",
+  "changed": "2026-12-22"
+ },
+ "/mine/detour-lake": {
+  "hash": "406210bf4758",
+  "changed": "2026-12-22"
+ },
+ "/mine/dexing": {
+  "hash": "4070977ef69f",
+  "changed": "2026-12-22"
+ },
+ "/mine/diavik": {
+  "hash": "bc54d148cf99",
+  "changed": "2026-12-22"
+ },
+ "/mine/dugald-river": {
+  "hash": "f0a27d0f0e4c",
+  "changed": "2026-12-22"
+ },
+ "/mine/eagle": {
+  "hash": "13edf2a15490",
+  "changed": "2026-12-22"
+ },
+ "/mine/el-abra": {
+  "hash": "f160ad22e002",
+  "changed": "2026-12-22"
+ },
+ "/mine/el-brocal": {
+  "hash": "06cce58b713c",
+  "changed": "2026-12-22"
+ },
+ "/mine/el-penon": {
+  "hash": "18034b2dbb7e",
+  "changed": "2026-12-22"
+ },
+ "/mine/el-porvenir": {
+  "hash": "e29a698bbe2c",
+  "changed": "2026-12-22"
+ },
+ "/mine/el-soldado": {
+  "hash": "fcc03e075265",
+  "changed": "2026-12-22"
+ },
+ "/mine/el-teniente": {
+  "hash": "bcc81a8284bf",
+  "changed": "2026-12-22"
+ },
+ "/mine/enterprise": {
+  "hash": "629cdd155480",
+  "changed": "2026-12-22"
+ },
+ "/mine/eramet-moanda": {
+  "hash": "51291361a5d9",
+  "changed": "2026-12-22"
+ },
+ "/mine/eramet-sln": {
+  "hash": "5a2ec6732865",
+  "changed": "2026-12-22"
+ },
+ "/mine/eramet-weda-bay": {
+  "hash": "600e5d631242",
+  "changed": "2026-12-22"
+ },
+ "/mine/ernest-henry": {
+  "hash": "d4714fc11384",
+  "changed": "2026-12-22"
+ },
+ "/mine/escondida": {
+  "hash": "8d54c591d443",
+  "changed": "2026-12-22"
+ },
+ "/mine/essakane": {
+  "hash": "d36c39d530c7",
+  "changed": "2026-12-22"
+ },
+ "/mine/fcx-cerro-verde": {
+  "hash": "d0ed20a1f90f",
+  "changed": "2026-12-22"
+ },
+ "/mine/fcx-grasberg": {
+  "hash": "616fcea0734f",
+  "changed": "2026-12-22"
+ },
+ "/mine/fcx-morenci": {
+  "hash": "7a5b6442a87a",
+  "changed": "2026-12-22"
+ },
+ "/mine/fekola": {
+  "hash": "75ac67b54be0",
+  "changed": "2026-12-22"
+ },
+ "/mine/fort-knox": {
+  "hash": "71d5e67caead",
+  "changed": "2026-12-22"
+ },
+ "/mine/fortescue-pilbara": {
+  "hash": "2bee8a72c7d1",
+  "changed": "2026-12-22"
+ },
+ "/mine/fosterville": {
+  "hash": "fb88f5790e83",
+  "changed": "2026-12-22"
+ },
+ "/mine/fruta-del-norte": {
+  "hash": "1254da9587dc",
+  "changed": "2026-12-22"
+ },
+ "/mine/gamsberg": {
+  "hash": "efc1ad884745",
+  "changed": "2026-12-22"
+ },
+ "/mine/garpenberg": {
+  "hash": "fe58824f119a",
+  "changed": "2026-12-22"
+ },
+ "/mine/geita": {
+  "hash": "c68425ee8ab3",
+  "changed": "2026-12-22"
+ },
+ "/mine/goldex": {
+  "hash": "f71498b117a1",
+  "changed": "2026-12-22"
+ },
+ "/mine/granny-smith": {
+  "hash": "caed1a762c1e",
+  "changed": "2026-12-22"
+ },
+ "/mine/greenbushes": {
+  "hash": "fd6eace235c9",
+  "changed": "2026-12-22"
+ },
+ "/mine/greens-creek": {
+  "hash": "9ca994e773bf",
+  "changed": "2026-12-22"
+ },
+ "/mine/gruyere": {
+  "hash": "237ee3f72836",
+  "changed": "2026-12-22"
+ },
+ "/mine/guelb-moghrein": {
+  "hash": "4b0c7a6a7ae8",
+  "changed": "2026-12-22"
+ },
+ "/mine/hamburg": {
+  "hash": "bc5a98ce302a",
+  "changed": "2026-12-22"
+ },
+ "/mine/hamersley": {
+  "hash": "47ffd33eea60",
+  "changed": "2026-12-22"
+ },
+ "/mine/hemlo": {
+  "hash": "0a8e1237ba52",
+  "changed": "2026-12-22"
+ },
+ "/mine/hengjaya": {
+  "hash": "bdf2497ea7b8",
+  "changed": "2026-12-22"
+ },
+ "/mine/herradura": {
+  "hash": "ae2798cb3478",
+  "changed": "2026-12-22"
+ },
+ "/mine/highland-valley": {
+  "hash": "642b1493ecc0",
+  "changed": "2026-12-22"
+ },
+ "/mine/hillside": {
+  "hash": "321dc994b04a",
+  "changed": "2026-12-22"
+ },
+ "/mine/hope-downs": {
+  "hash": "62909e229ef8",
+  "changed": "2026-12-22"
+ },
+ "/mine/hounde": {
+  "hash": "4cce15deb6c4",
+  "changed": "2026-12-22"
+ },
+ "/mine/huaron": {
+  "hash": "446b49ee68ae",
+  "changed": "2026-12-22"
+ },
+ "/mine/hudbay-constancia": {
+  "hash": "fa65cedcb3c5",
+  "changed": "2026-12-22"
+ },
+ "/mine/iduapriem": {
+  "hash": "40c2881fb548",
+  "changed": "2026-12-22"
+ },
+ "/mine/impala-bafokeng": {
+  "hash": "39ae778d33f4",
+  "changed": "2026-12-22"
+ },
+ "/mine/impala-rustenburg": {
+  "hash": "535aa689ad6a",
+  "changed": "2026-12-22"
+ },
+ "/mine/ino": {
+  "hash": "3d1157bba981",
+  "changed": "2026-12-22"
+ },
+ "/mine/ioc": {
+  "hash": "ffc86d4785af",
+  "changed": "2026-12-22"
+ },
+ "/mine/iron-bridge": {
+  "hash": "3e3c445e6c2c",
+  "changed": "2026-12-22"
+ },
+ "/mine/ity": {
+  "hash": "a08d8c15224d",
+  "changed": "2026-12-22"
+ },
+ "/mine/ivn-kipushi": {
+  "hash": "3954edb06b14",
+  "changed": "2026-12-22"
+ },
+ "/mine/jabal-sayid": {
+  "hash": "1f2c57dcdca9",
+  "changed": "2026-12-22"
+ },
+ "/mine/jacobina": {
+  "hash": "fa66907148f1",
+  "changed": "2026-12-22"
+ },
+ "/mine/jharsuguda": {
+  "hash": "19c2c5f88e5c",
+  "changed": "2026-12-22"
+ },
+ "/mine/jimblebar": {
+  "hash": "69412c335c73",
+  "changed": "2026-12-22"
+ },
+ "/mine/juanicipio": {
+  "hash": "6e13076c42fa",
+  "changed": "2026-12-22"
+ },
+ "/mine/julcani": {
+  "hash": "31e54d351c93",
+  "changed": "2026-12-22"
+ },
+ "/mine/julong": {
+  "hash": "96c71cbc42b7",
+  "changed": "2026-12-22"
+ },
+ "/mine/jundee": {
+  "hash": "6fb3476f0b2f",
+  "changed": "2026-12-22"
+ },
+ "/mine/kamoa-kakula": {
+  "hash": "991e5418c4f2",
+  "changed": "2026-12-22"
+ },
+ "/mine/kansanshi": {
+  "hash": "38c04fac869d",
+  "changed": "2026-12-22"
+ },
+ "/mine/katanga-kcc": {
+  "hash": "ab444d557b66",
+  "changed": "2026-12-22"
+ },
+ "/mine/kazzinc": {
+  "hash": "4412d9d89c38",
+  "changed": "2026-12-22"
+ },
+ "/mine/kcgm": {
+  "hash": "b54a26068dd7",
+  "changed": "2026-12-22"
+ },
+ "/mine/kensington": {
+  "hash": "911c00843cd0",
+  "changed": "2026-12-22"
+ },
+ "/mine/kevitsa": {
+  "hash": "9ba3ae0a3a3a",
+  "changed": "2026-12-22"
+ },
+ "/mine/kghm-poland": {
+  "hash": "1da46351f4ef",
+  "changed": "2026-12-22"
+ },
+ "/mine/khoemacau": {
+  "hash": "84f0739e7140",
+  "changed": "2026-12-22"
+ },
+ "/mine/kibali": {
+  "hash": "90a2915cab88",
+  "changed": "2026-12-22"
+ },
+ "/mine/kidd": {
+  "hash": "30cc9d6676bf",
+  "changed": "2026-12-22"
+ },
+ "/mine/kinsenda": {
+  "hash": "4cd65f7ccca6",
+  "changed": "2026-12-22"
+ },
+ "/mine/kinsevere": {
+  "hash": "14b215e370ca",
+  "changed": "2026-12-22"
+ },
+ "/mine/kittila": {
+  "hash": "85bfc7c067f7",
+  "changed": "2026-12-22"
+ },
+ "/mine/kolomela": {
+  "hash": "9becd4972d2c",
+  "changed": "2026-12-22"
+ },
+ "/mine/koniambo": {
+  "hash": "f4702e4558c0",
+  "changed": "2026-12-22"
+ },
+ "/mine/korea-zinc-onsan": {
+  "hash": "113a54802aa7",
+  "changed": "2026-12-22"
+ },
+ "/mine/kumba": {
+  "hash": "38efbb461592",
+  "changed": "2026-12-22"
+ },
+ "/mine/kumtor": {
+  "hash": "29f156d90239",
+  "changed": "2026-12-22"
+ },
+ "/mine/la-caridad": {
+  "hash": "b71db1d73c96",
+  "changed": "2026-12-22"
+ },
+ "/mine/la-coipa": {
+  "hash": "8fff937f2526",
+  "changed": "2026-12-22"
+ },
+ "/mine/la-colorada": {
+  "hash": "d841ec04a825",
+  "changed": "2026-12-22"
+ },
+ "/mine/lac-des-iles": {
+  "hash": "a45e0437022c",
+  "changed": "2026-12-22"
+ },
+ "/mine/lakkor-tso": {
+  "hash": "a92f5226a0c0",
+  "changed": "2026-12-22"
+ },
+ "/mine/lanjigarh": {
+  "hash": "1b1de3319ab9",
+  "changed": "2026-12-22"
+ },
+ "/mine/laronde": {
+  "hash": "20c7dbbb8c9a",
+  "changed": "2026-12-22"
+ },
+ "/mine/las-bambas": {
+  "hash": "91713f034197",
+  "changed": "2026-12-22"
+ },
+ "/mine/las-chispas": {
+  "hash": "cf879fda6d24",
+  "changed": "2026-12-22"
+ },
+ "/mine/lkab": {
+  "hash": "624e24f134dc",
+  "changed": "2026-12-22"
+ },
+ "/mine/lomas-bayas": {
+  "hash": "7d780ea2d673",
+  "changed": "2026-12-22"
+ },
+ "/mine/los-bronces": {
+  "hash": "b48bc2a7bd29",
+  "changed": "2026-12-22"
+ },
+ "/mine/los-gatos": {
+  "hash": "00d9ee5f4d5c",
+  "changed": "2026-12-22"
+ },
+ "/mine/los-pelambres": {
+  "hash": "28c165802a96",
+  "changed": "2026-12-22"
+ },
+ "/mine/loulo-gounkoto": {
+  "hash": "b1cf81809679",
+  "changed": "2026-12-22"
+ },
+ "/mine/lucky-friday": {
+  "hash": "9da1a45b6bcb",
+  "changed": "2026-12-22"
+ },
+ "/mine/lumwana": {
+  "hash": "f341df55af58",
+  "changed": "2026-12-22"
+ },
+ "/mine/lundin-candelaria": {
+  "hash": "7a6cc929681e",
+  "changed": "2026-12-22"
+ },
+ "/mine/maaden-phosphate": {
+  "hash": "31243c572ea3",
+  "changed": "2026-12-22"
+ },
+ "/mine/macassa": {
+  "hash": "b3ff808ded70",
+  "changed": "2026-12-22"
+ },
+ "/mine/mariana": {
+  "hash": "3198ba4fa7af",
+  "changed": "2026-12-22"
+ },
+ "/mine/marikana": {
+  "hash": "a8233e26072a",
+  "changed": "2026-12-22"
+ },
+ "/mine/marula": {
+  "hash": "6a9d8e8afd02",
+  "changed": "2026-12-22"
+ },
+ "/mine/matsa": {
+  "hash": "c3a0c41df0b1",
+  "changed": "2026-12-22"
+ },
+ "/mine/mcarthur-river": {
+  "hash": "f09b3aff2905",
+  "changed": "2026-12-22"
+ },
+ "/mine/meadowbank": {
+  "hash": "4815208f094b",
+  "changed": "2026-12-22"
+ },
+ "/mine/meliadine": {
+  "hash": "d0b542c48bd4",
+  "changed": "2026-12-22"
+ },
+ "/mine/metinvest": {
+  "hash": "3ddfdc706820",
+  "changed": "2026-12-22"
+ },
+ "/mine/miami-az": {
+  "hash": "632ab5999260",
+  "changed": "2026-12-22"
+ },
+ "/mine/mimosa": {
+  "hash": "1c4808ebad3e",
+  "changed": "2026-12-22"
+ },
+ "/mine/minas-centrais": {
+  "hash": "2013f33e0808",
+  "changed": "2026-12-22"
+ },
+ "/mine/minas-rio": {
+  "hash": "756afd168af0",
+  "changed": "2026-12-22"
+ },
+ "/mine/minera-florida": {
+  "hash": "e04fcf4c6efa",
+  "changed": "2026-12-22"
+ },
+ "/mine/ministro-hales": {
+  "hash": "24f4fddfc560",
+  "changed": "2026-12-22"
+ },
+ "/mine/moa": {
+  "hash": "a3991ad5ff56",
+  "changed": "2026-12-22"
+ },
+ "/mine/modikwa": {
+  "hash": "20d744a6fb3c",
+  "changed": "2026-12-22"
+ },
+ "/mine/mogalakwena": {
+  "hash": "c25cd856eaa6",
+  "changed": "2026-12-22"
+ },
+ "/mine/motheo": {
+  "hash": "702eb91c410a",
+  "changed": "2026-12-22"
+ },
+ "/mine/mototolo": {
+  "hash": "599bfbba4874",
+  "changed": "2026-12-22"
+ },
+ "/mine/mount-isa": {
+  "hash": "7528bdb0226d",
+  "changed": "2026-12-22"
+ },
+ "/mine/mount-milligan": {
+  "hash": "4707a6764470",
+  "changed": "2026-12-22"
+ },
+ "/mine/mozal": {
+  "hash": "91ad99b88b5c",
+  "changed": "2026-12-22"
+ },
+ "/mine/mt-holland": {
+  "hash": "41918d2fe70a",
+  "changed": "2026-12-22"
+ },
+ "/mine/mt-marion": {
+  "hash": "e6e11ae00680",
+  "changed": "2026-12-22"
+ },
+ "/mine/mungari": {
+  "hash": "d4b1ea5652f4",
+  "changed": "2026-12-22"
+ },
+ "/mine/murrin-murrin": {
+  "hash": "dc0d1509696d",
+  "changed": "2026-12-22"
+ },
+ "/mine/musonoi": {
+  "hash": "1194d8cad16e",
+  "changed": "2026-12-22"
+ },
+ "/mine/mutanda": {
+  "hash": "b28d1186521c",
+  "changed": "2026-12-22"
+ },
+ "/mine/natalka": {
+  "hash": "71923e314a60",
+  "changed": "2026-12-22"
+ },
+ "/mine/nevada-gold-mines": {
+  "hash": "d4b9f8c9db78",
+  "changed": "2026-12-22"
+ },
+ "/mine/new-afton": {
+  "hash": "4563a95a6ef6",
+  "changed": "2026-12-22"
+ },
+ "/mine/newgold-rainy-river": {
+  "hash": "bb28081745bf",
+  "changed": "2026-12-22"
+ },
+ "/mine/newman": {
+  "hash": "43e2690435c5",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-ahafo": {
+  "hash": "f06bd701a5bc",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-boddington": {
+  "hash": "0ba06584354f",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-cadia": {
+  "hash": "ff93081dc099",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-cc-v": {
+  "hash": "504adcc7eafa",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-cerro-negro": {
+  "hash": "5fec8c334102",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-eleonore": {
+  "hash": "7f047daf5a54",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-lihir": {
+  "hash": "3aa0243118c0",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-merian": {
+  "hash": "a3d8f9520433",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-musselwhite": {
+  "hash": "11354e7eef4a",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-porcupine": {
+  "hash": "0b474d382c16",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-tanami": {
+  "hash": "58f5a2a20c49",
+  "changed": "2026-12-22"
+ },
+ "/mine/newmont-yanacocha": {
+  "hash": "585012e23d84",
+  "changed": "2026-12-22"
+ },
+ "/mine/nexa-cerro-lindo": {
+  "hash": "eb47063d064e",
+  "changed": "2026-12-22"
+ },
+ "/mine/nexa-vazante": {
+  "hash": "9f7cff0d00a4",
+  "changed": "2026-12-22"
+ },
+ "/mine/norilsk": {
+  "hash": "3d1e63535120",
+  "changed": "2026-12-22"
+ },
+ "/mine/north-american-lithium": {
+  "hash": "2e2e99fbf66a",
+  "changed": "2026-12-22"
+ },
+ "/mine/north-mara": {
+  "hash": "570c6db27246",
+  "changed": "2026-12-22"
+ },
+ "/mine/northparkes": {
+  "hash": "465c563d7351",
+  "changed": "2026-12-22"
+ },
+ "/mine/obuasi": {
+  "hash": "a85cf5f82e5d",
+  "changed": "2026-12-22"
+ },
+ "/mine/oksut": {
+  "hash": "998069b8a186",
+  "changed": "2026-12-22"
+ },
+ "/mine/olen": {
+  "hash": "da3fdd79453f",
+  "changed": "2026-12-22"
+ },
+ "/mine/olimpiada": {
+  "hash": "1608daeb3707",
+  "changed": "2026-12-22"
+ },
+ "/mine/orcopampa": {
+  "hash": "43b659ecf072",
+  "changed": "2026-12-22"
+ },
+ "/mine/oyu-tolgoi": {
+  "hash": "2c2cb6e727e0",
+  "changed": "2026-12-22"
+ },
+ "/mine/palmarejo": {
+  "hash": "4a6aaf667daa",
+  "changed": "2026-12-22"
+ },
+ "/mine/paracatu": {
+  "hash": "4d474a7a472b",
+  "changed": "2026-12-22"
+ },
+ "/mine/paragominas": {
+  "hash": "16a40d12f9af",
+  "changed": "2026-12-22"
+ },
+ "/mine/paraopeba": {
+  "hash": "84d1148b6f7f",
+  "changed": "2026-12-22"
+ },
+ "/mine/penasquito": {
+  "hash": "b705b1419a5c",
+  "changed": "2026-12-22"
+ },
+ "/mine/penoles-fresnillo": {
+  "hash": "73d31c37ea07",
+  "changed": "2026-12-22"
+ },
+ "/mine/phoenix": {
+  "hash": "b2c3f8b8ac54",
+  "changed": "2026-12-22"
+ },
+ "/mine/pilbara": {
+  "hash": "672140bbb09e",
+  "changed": "2026-12-22"
+ },
+ "/mine/pilgangoora": {
+  "hash": "f1fc65dcbb75",
+  "changed": "2026-12-22"
+ },
+ "/mine/pinos-altos": {
+  "hash": "214625e0800b",
+  "changed": "2026-12-22"
+ },
+ "/mine/pirdop": {
+  "hash": "5d1adb3bb786",
+  "changed": "2026-12-22"
+ },
+ "/mine/platinum-mile": {
+  "hash": "32db38077f53",
+  "changed": "2026-12-22"
+ },
+ "/mine/pogo": {
+  "hash": "bbcbe2aef649",
+  "changed": "2026-12-22"
+ },
+ "/mine/porgera": {
+  "hash": "a82d53941b46",
+  "changed": "2026-12-22"
+ },
+ "/mine/prominent-hill": {
+  "hash": "beb029f63494",
+  "changed": "2026-12-22"
+ },
+ "/mine/pueblo-viejo": {
+  "hash": "5484238192c8",
+  "changed": "2026-12-22"
+ },
+ "/mine/puna": {
+  "hash": "ad82ab2b3eb1",
+  "changed": "2026-12-22"
+ },
+ "/mine/qatalum": {
+  "hash": "7d4e8276c885",
+  "changed": "2026-12-22"
+ },
+ "/mine/qinghai-salt-lake": {
+  "hash": "688fca4343b2",
+  "changed": "2026-12-22"
+ },
+ "/mine/quebrada-blanca": {
+  "hash": "ff136229f38e",
+  "changed": "2026-12-22"
+ },
+ "/mine/quellaveco": {
+  "hash": "fdb7951e8f54",
+  "changed": "2026-12-22"
+ },
+ "/mine/radomiro-tomic": {
+  "hash": "12aafe1a340d",
+  "changed": "2026-12-22"
+ },
+ "/mine/ramu": {
+  "hash": "628754a07d12",
+  "changed": "2026-12-22"
+ },
+ "/mine/red-chris": {
+  "hash": "295a6658bec8",
+  "changed": "2026-12-22"
+ },
+ "/mine/red-dog": {
+  "hash": "8ad2c3bfa72a",
+  "changed": "2026-12-22"
+ },
+ "/mine/red-lake": {
+  "hash": "8f3d3fef8759",
+  "changed": "2026-12-22"
+ },
+ "/mine/robe-valley": {
+  "hash": "f8c57f7da982",
+  "changed": "2026-12-22"
+ },
+ "/mine/robinson": {
+  "hash": "b613205394bb",
+  "changed": "2026-12-22"
+ },
+ "/mine/rochester": {
+  "hash": "3e69cd4efd11",
+  "changed": "2026-12-22"
+ },
+ "/mine/rosebery": {
+  "hash": "bbdc2a3f2154",
+  "changed": "2026-12-22"
+ },
+ "/mine/round-mountain": {
+  "hash": "17c42359fa71",
+  "changed": "2026-12-22"
+ },
+ "/mine/ruashi": {
+  "hash": "29c5017f700d",
+  "changed": "2026-12-22"
+ },
+ "/mine/rustenburg": {
+  "hash": "c02ff149a472",
+  "changed": "2026-12-22"
+ },
+ "/mine/s11d": {
+  "hash": "6c91634fb881",
+  "changed": "2026-12-22"
+ },
+ "/mine/s32-cannington": {
+  "hash": "b5aa1c2ae80b",
+  "changed": "2026-12-22"
+ },
+ "/mine/s32-cerro-matoso": {
+  "hash": "ee4ce1471077",
+  "changed": "2026-12-22"
+ },
+ "/mine/s32-gemco": {
+  "hash": "b06258e483a4",
+  "changed": "2026-12-22"
+ },
+ "/mine/s32-illawarra": {
+  "hash": "a346d66d90ef",
+  "changed": "2026-12-22"
+ },
+ "/mine/s32-mamatwan": {
+  "hash": "423c03f9dc0a",
+  "changed": "2026-12-22"
+ },
+ "/mine/sabodala-massawa": {
+  "hash": "220adbb756c4",
+  "changed": "2026-12-22"
+ },
+ "/mine/safford": {
+  "hash": "c08e9274991e",
+  "changed": "2026-12-22"
+ },
+ "/mine/salares-norte": {
+  "hash": "265b99b23d41",
+  "changed": "2026-12-22"
+ },
+ "/mine/salobo": {
+  "hash": "d43a8b4e1f98",
+  "changed": "2026-12-22"
+ },
+ "/mine/samarco": {
+  "hash": "9363ce7c0101",
+  "changed": "2026-12-22"
+ },
+ "/mine/san-cristobal": {
+  "hash": "8a08b46fd56b",
+  "changed": "2026-12-22"
+ },
+ "/mine/san-gabriel": {
+  "hash": "6b857e95261d",
+  "changed": "2026-12-22"
+ },
+ "/mine/san-julian": {
+  "hash": "c3f430633e87",
+  "changed": "2026-12-22"
+ },
+ "/mine/san-vicente": {
+  "hash": "82c7d9d46b1c",
+  "changed": "2026-12-22"
+ },
+ "/mine/saucito": {
+  "hash": "0dcfdd9716e6",
+  "changed": "2026-12-22"
+ },
+ "/mine/sentinel": {
+  "hash": "381fe6ee9d46",
+  "changed": "2026-12-22"
+ },
+ "/mine/serra-norte": {
+  "hash": "c449f58886b8",
+  "changed": "2026-12-22"
+ },
+ "/mine/shahuindo": {
+  "hash": "ee1f9a5a6924",
+  "changed": "2026-12-22"
+ },
+ "/mine/sicomines": {
+  "hash": "04f14b43eb60",
+  "changed": "2026-12-22"
+ },
+ "/mine/sierra-gorda": {
+  "hash": "f2de9e6b41c9",
+  "changed": "2026-12-22"
+ },
+ "/mine/sierrita": {
+  "hash": "b91870a16bba",
+  "changed": "2026-12-22"
+ },
+ "/mine/siguiri": {
+  "hash": "91438fc21053",
+  "changed": "2026-12-22"
+ },
+ "/mine/silver-peak": {
+  "hash": "8a6aa32242d9",
+  "changed": "2026-12-22"
+ },
+ "/mine/simandou": {
+  "hash": "8de5d972089c",
+  "changed": "2026-12-22"
+ },
+ "/mine/sishen": {
+  "hash": "92d57c73852e",
+  "changed": "2026-12-22"
+ },
+ "/mine/snow-lake": {
+  "hash": "bc4909df696d",
+  "changed": "2026-12-22"
+ },
+ "/mine/somincor": {
+  "hash": "06b320c9cc2e",
+  "changed": "2026-12-22"
+ },
+ "/mine/sorowako": {
+  "hash": "83dc25df65dd",
+  "changed": "2026-12-22"
+ },
+ "/mine/south-deep": {
+  "hash": "5ef848855afb",
+  "changed": "2026-12-22"
+ },
+ "/mine/south-flank": {
+  "hash": "65538d0b2e53",
+  "changed": "2026-12-22"
+ },
+ "/mine/ssw-beatrix": {
+  "hash": "56de1a5f3101",
+  "changed": "2026-12-22"
+ },
+ "/mine/ssw-century": {
+  "hash": "503a3d6d26b6",
+  "changed": "2026-12-22"
+ },
+ "/mine/ssw-driefontein": {
+  "hash": "b0b119085ac7",
+  "changed": "2026-12-22"
+ },
+ "/mine/ssw-kloof": {
+  "hash": "ab5eb4acb89c",
+  "changed": "2026-12-22"
+ },
+ "/mine/ssw-sandouville": {
+  "hash": "bdcd41febb79",
+  "changed": "2026-12-22"
+ },
+ "/mine/st-ives": {
+  "hash": "db5598020dc4",
+  "changed": "2026-12-22"
+ },
+ "/mine/stillwater": {
+  "hash": "1862385f701c",
+  "changed": "2026-12-22"
+ },
+ "/mine/sukari": {
+  "hash": "1a8297c2ed17",
+  "changed": "2026-12-22"
+ },
+ "/mine/sunrise-dam": {
+  "hash": "21979d2e02a1",
+  "changed": "2026-12-22"
+ },
+ "/mine/tambomayo": {
+  "hash": "954f62ebb18f",
+  "changed": "2026-12-22"
+ },
+ "/mine/tara": {
+  "hash": "864b5f7454f9",
+  "changed": "2026-12-22"
+ },
+ "/mine/tarkwa": {
+  "hash": "caa4040ba9f4",
+  "changed": "2026-12-22"
+ },
+ "/mine/tasiast": {
+  "hash": "54085b225051",
+  "changed": "2026-12-22"
+ },
+ "/mine/thompson": {
+  "hash": "48ddb06cb3dc",
+  "changed": "2026-12-22"
+ },
+ "/mine/thunderbox": {
+  "hash": "4029952f1018",
+  "changed": "2026-12-22"
+ },
+ "/mine/timmins": {
+  "hash": "2307e4844a19",
+  "changed": "2026-12-22"
+ },
+ "/mine/tongon": {
+  "hash": "1d7c423ab770",
+  "changed": "2026-12-22"
+ },
+ "/mine/toquepala": {
+  "hash": "8f15aaf1a261",
+  "changed": "2026-12-22"
+ },
+ "/mine/toromocho": {
+  "hash": "6af9c3ca8e05",
+  "changed": "2026-12-22"
+ },
+ "/mine/trail": {
+  "hash": "6f93208c57d6",
+  "changed": "2026-12-22"
+ },
+ "/mine/tropicana": {
+  "hash": "b24ce2297efc",
+  "changed": "2026-12-22"
+ },
+ "/mine/tujuh-bukit": {
+  "hash": "aa9bafcd347f",
+  "changed": "2026-12-22"
+ },
+ "/mine/turquoise-ridge": {
+  "hash": "5ac9835bc6e3",
+  "changed": "2026-12-22"
+ },
+ "/mine/two-rivers": {
+  "hash": "a8945b4dd14a",
+  "changed": "2026-12-22"
+ },
+ "/mine/tyrone": {
+  "hash": "0b87558c59c0",
+  "changed": "2026-12-22"
+ },
+ "/mine/uchucchacua": {
+  "hash": "afcc58a8abf7",
+  "changed": "2026-12-22"
+ },
+ "/mine/unki": {
+  "hash": "7c8f40a5529d",
+  "changed": "2026-12-22"
+ },
+ "/mine/vale-carajas": {
+  "hash": "229eeb99b3ac",
+  "changed": "2026-12-22"
+ },
+ "/mine/vale-itabira": {
+  "hash": "08b8d0b6794f",
+  "changed": "2026-12-22"
+ },
+ "/mine/vale-onca-puma": {
+  "hash": "9f0ba491d506",
+  "changed": "2026-12-22"
+ },
+ "/mine/vale-sossego": {
+  "hash": "041f58d8d968",
+  "changed": "2026-12-22"
+ },
+ "/mine/vale-sudbury": {
+  "hash": "e265f0cea59a",
+  "changed": "2026-12-22"
+ },
+ "/mine/vargem-grande": {
+  "hash": "8f03a57c6482",
+  "changed": "2026-12-22"
+ },
+ "/mine/veladero": {
+  "hash": "6f27dcb0a6f0",
+  "changed": "2026-12-22"
+ },
+ "/mine/voiseys-bay": {
+  "hash": "fc83c90f9096",
+  "changed": "2026-12-22"
+ },
+ "/mine/west-angelas": {
+  "hash": "89947c46eac9",
+  "changed": "2026-12-22"
+ },
+ "/mine/wetar": {
+  "hash": "831ea711a34f",
+  "changed": "2026-12-22"
+ },
+ "/mine/wharf": {
+  "hash": "dcbe47fa670a",
+  "changed": "2026-12-22"
+ },
+ "/mine/wodgina": {
+  "hash": "94bd50f8caa6",
+  "changed": "2026-12-22"
+ },
+ "/mine/worsley": {
+  "hash": "b40db3c131fb",
+  "changed": "2026-12-22"
+ },
+ "/mine/xiangyuan": {
+  "hash": "bedc491a874b",
+  "changed": "2026-12-22"
+ },
+ "/mine/xitieshan": {
+  "hash": "67649e7f440e",
+  "changed": "2026-12-22"
+ },
+ "/mine/yandi": {
+  "hash": "349a1f2de042",
+  "changed": "2026-12-22"
+ },
+ "/mine/yandicoogina": {
+  "hash": "4e86cb18065f",
+  "changed": "2026-12-22"
+ },
+ "/mine/yulong": {
+  "hash": "137c04cb101e",
+  "changed": "2026-12-22"
+ },
+ "/mine/zaldivar": {
+  "hash": "2605af5773ac",
+  "changed": "2026-12-22"
+ },
+ "/mine/zangge": {
+  "hash": "15470ef7b97c",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-3q": {
+  "hash": "4b2105ebfc24",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-akyem": {
+  "hash": "f981b9c3e192",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-altynken": {
+  "hash": "896e0dc8b48c",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-aurora": {
+  "hash": "3a739a6a7a27",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-bisha": {
+  "hash": "1b9ba66392a7",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-bor": {
+  "hash": "3964bbdcc940",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-buritica": {
+  "hash": "44cff9bb84a0",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-dongshengmiao": {
+  "hash": "813404519192",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-duobaoshan": {
+  "hash": "4c7e1302dcb3",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-kolwezi": {
+  "hash": "1c36a6aa8371",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-longnan": {
+  "hash": "42b88731b76e",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-luoyang": {
+  "hash": "acb1cc292fa1",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-norton": {
+  "hash": "8565341ee35b",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-rosebel": {
+  "hash": "61d53ba01ae7",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-urad": {
+  "hash": "e9ab7464d908",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-wulagen": {
+  "hash": "3719e4fef1c8",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-zeravshan": {
+  "hash": "7972a313ef50",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-zhaojin": {
+  "hash": "06528b19c1ef",
+  "changed": "2026-12-22"
+ },
+ "/mine/zijin-zijinshan": {
+  "hash": "a76dd18c4034",
+  "changed": "2026-12-22"
+ },
+ "/mine/zimplats": {
+  "hash": "6b036afd6a5a",
+  "changed": "2026-12-22"
+ },
+ "/mine/zinkgruvan": {
+  "hash": "8ea9292aa503",
+  "changed": "2026-12-22"
+ },
+ "/mine/zondereinde": {
+  "hash": "84a340f0ce8c",
+  "changed": "2026-12-22"
+ },
+ "/mines": {
+  "hash": "faa489535d49",
+  "changed": "2026-12-22"
+ },
+ "/production": {
+  "hash": "a1d17759172b",
+  "changed": "2026-12-22"
+ }
+}

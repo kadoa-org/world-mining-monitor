@@ -1,45 +1,32 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { buildRoutes, renderRoute } from "./prerender.mjs";
+import { renderHead, updateLedger } from "./prerender.mjs";
 
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const actual = {
-  company: "BHP", mine_id: "bhp-waio", operation: "WAIO", commodity: "iron ore",
-  metric: "production", time_period: "Q2 2026", value_normalized: 66.2,
-  unit_normalized: "kt", basis: "consolidated",
-};
-const guidance = { ...actual, metric: "production_guidance", time_period: "Q2 2028", reported_period: "from Q4 FY28", value_normalized: 70 };
-const mines = [{ id: "bhp-waio", name: "WAIO", company: "BHP", country: "Australia", commodities: '["iron ore"]' }];
+const page = { path: "/mine/a", title: "A & B $1", description: 'Says "hi"', index: true };
 
-describe("generated production answers", () => {
-  test("company and mine metadata agree with actual production despite future guidance", () => {
-    const records = [{ ...actual, time_period: "Q4 2025" }, guidance, actual];
-    const peerMines = [1, 2, 3, 4].map((id) => ({ ...mines[0], id: `mine-${id}`, name: `Mine ${id}`, company: "Another operator" }));
-    const peers = peerMines.map((mine) => ({ ...actual, mine_id: mine.id, company: mine.company }));
-    const routes = buildRoutes([...records, ...peers], [...mines, ...peerMines]);
-    for (const path of ["/company/bhp", "/mine/bhp-waio", "/commodity/iron-ore", "/largest-iron-ore-mines"]) {
-      const route = routes.find((route) => route.path === path);
-      const html = renderRoute(template, route, "<p>Loading interactive data</p>");
-      expect(html).toContain("Q2 2026");
-      expect(html).not.toContain("Q2 2028");
-      expect(html).toContain(`href="https://www.kadoa.com/mining${path}"`);
-      expect(html).not.toContain("seo-shell");
-    }
-    expect(records).toHaveLength(3);
-    expect(guidance.metric).toBe("production_guidance");
-    expect(guidance.reported_period).toBe("from Q4 FY28");
-    expect(routes.find((route) => route.path === "/commodity/iron-ore")?.body).toContain(
-      'href="/mining/largest-iron-ore-mines"',
-    );
-    expect(routes.some((route) => route.path === "/largest-iron-ore-mines")).toBe(true);
+test("the head carries the page's own title, address and robots rule", () => {
+  const html = renderHead(template, page);
+  expect(html).toContain("<title>A &amp; B $1</title>");
+  expect(html).toContain('<link rel="canonical" href="https://www.kadoa.com/mining/mine/a"');
+  expect(html).toContain('<meta property="og:description" content="Says &quot;hi&quot;"');
+  expect(html).toContain('<meta name="robots" content="index, follow');
+  expect(html).toContain('src="/mining/visit.js"');
+  expect(html).not.toContain("application/ld+json");
+  expect(renderHead(template, { ...page, index: false })).toContain('<meta name="robots" content="noindex, follow"');
+});
+
+describe("updateLedger", () => {
+  const ledger = { "/a": { hash: "1", changed: "2026-01-01" }, "/b": { hash: "2", changed: "2026-01-01" } };
+  test("a date moves only when the page's data does", () => {
+    expect(updateLedger(ledger, [{ path: "/a", hash: "1" }, { path: "/b", hash: "3" }], new Map(), "2026-02-02")).toEqual({
+      "/a": { hash: "1", changed: "2026-01-01" }, "/b": { hash: "3", changed: "2026-02-02" },
+    });
   });
-
-  test("a company with guidance only has no invented latest production quarter", () => {
-    const route = buildRoutes([guidance], []).find((route) => route.path === "/company/bhp");
-    expect(route.description).not.toContain("latest");
-    expect(route.body).not.toContain("Latest reported quarterly production");
-    expect(route.body).not.toContain("<table>");
-    const commodity = buildRoutes([actual], mines).find((candidate) => candidate.path === "/commodity/iron-ore");
-    expect(commodity.body).not.toContain("largest-iron-ore-mines");
+  test("a published page cannot vanish without a redirect", () => {
+    const pages = [{ path: "/a", hash: "1" }];
+    expect(() => updateLedger(ledger, pages, new Map(), "2026-02-02")).toThrow("/b");
+    expect(Object.keys(updateLedger(ledger, pages, new Map([["/b", "/a"]]), "2026-02-02"))).toEqual(["/a"]);
+    expect(() => updateLedger(ledger, pages, new Map([["/b", "/c"]]), "2026-02-02")).toThrow("/b to /c");
   });
 });

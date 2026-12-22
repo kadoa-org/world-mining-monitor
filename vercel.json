@@ -1,19 +1,14 @@
 {
   "redirects": [
     {
-      "source": "/mining/company/pt-merdeka-copper-gold",
+      "source": "/mining/:path*",
       "has": [
         {
           "type": "host",
           "value": "mining.kadoa.com"
         }
       ],
-      "destination": "https://www.kadoa.com/mining/company/merdeka-copper-gold",
-      "permanent": true
-    },
-    {
-      "source": "/mining/company/pt-merdeka-copper-gold",
-      "destination": "/mining/company/merdeka-copper-gold",
+      "destination": "https://www.kadoa.com/mining/:path*",
       "permanent": true
     },
     {
@@ -37,12 +32,512 @@
       ],
       "destination": "https://www.kadoa.com/mining/:path*",
       "permanent": true
+    },
+    {
+      "source": "/mining/company/pt-merdeka-copper-gold",
+      "destination": "/mining/company/merdeka-copper-gold",
+      "permanent": true
+    },
+    {
+      "source": "/mining/company/china-daye-non-ferrous-metals-mining-ltd",
+      "destination": "/mining/company/china-daye",
+      "permanent": true
+    },
+    {
+      "source": "/mining/company/china-non-ferrous-mining-corporation-limited",
+      "destination": "/mining/company/cnmc",
+      "permanent": true
+    },
+    {
+      "source": "/mining/company/freeport-freeport-mcmoran",
+      "destination": "/mining/company/freeport-mcmoran",
+      "permanent": true
+    },
+    {
+      "source": "/mining/company/kghm-polska-mied",
+      "destination": "/mining/company/kghm",
+      "permanent": true
+    },
+    {
+      "source": "/mining/company/kaiser-aluminum-corp",
+      "destination": "/mining/company/kaiser-aluminum",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/zinc-india",
+      "destination": "/mining/company/hindustan-zinc",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/bhp-escondida",
+      "destination": "/mining/mine/escondida",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/kennecott",
+      "destination": "/mining/mine/bingham-canyon",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/antamina-teck",
+      "destination": "/mining/mine/antamina",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/antamina-glencore",
+      "destination": "/mining/mine/antamina",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/lundin-neves-corvo",
+      "destination": "/mining/mine/somincor",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/collahuasi-glencore",
+      "destination": "/mining/mine/collahuasi",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/collahuasi-anglo",
+      "destination": "/mining/mine/collahuasi",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/zaldivar-barrick",
+      "destination": "/mining/mine/zaldivar",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/zijin-porgera",
+      "destination": "/mining/mine/porgera",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/kamoa-zijin",
+      "destination": "/mining/mine/kamoa-kakula",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/newmont-akyem",
+      "destination": "/mining/mine/zijin-akyem",
+      "permanent": true
+    },
+    {
+      "source": "/mining/mine/kroondal",
+      "destination": "/mining/mine/rustenburg",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/3e-pgm",
+      "destination": "/mining/commodity/pgm",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/3peau",
+      "destination": "/mining/commodity/pgm",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/5e-pgm",
+      "destination": "/mining/commodity/pgm",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/6e-pgm",
+      "destination": "/mining/commodity/pgm",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/alumina-hydrate",
+      "destination": "/mining/commodity/alumina",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/aluminaaluminium",
+      "destination": "/mining/commodity/alumina",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/ammonium-bisulphite",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/ammonium-sulphate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/boric-oxide-equivalent",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/chrome",
+      "destination": "/mining/commodity/chromite",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/cobalt-chloride",
+      "destination": "/mining/commodity/cobalt",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/concentrate-products",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/copper-cement",
+      "destination": "/mining/commodity/copper",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/crude-oil",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/dap-equivalent",
+      "destination": "/mining/commodity/phosphate",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/diamond",
+      "destination": "/mining/commodity/diamonds",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/ferro-chrome",
+      "destination": "/mining/commodity/chromite",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/ferroalloys",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/ferronickel",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/gas",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/gold-and-silver",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/gold-dor",
+      "destination": "/mining/commodity/gold",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/ilmenite",
+      "destination": "/mining/commodity/mineral-sands",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/industrial-nitrates",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/iodine",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/iodine-and-derivatives",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/iridium",
+      "destination": "/mining/commodity/pgm",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/lead-alloys",
+      "destination": "/mining/commodity/lead",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/limonite",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/liquid-sulphur-dioxide",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/lithium-and-derivatives",
+      "destination": "/mining/commodity/lithium",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/lithium-hydroxide",
+      "destination": "/mining/commodity/lithium",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/magnesium-sulphate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/magnetite",
+      "destination": "/mining/commodity/iron-ore",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/manganese-alloys",
+      "destination": "/mining/commodity/manganese",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/mixed-scrap",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/nepheline-syenite",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/nickel-cakes",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/nickel-in-matte",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/nickel-metal",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/nickel-ore",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/nickel-pig-iron",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/nickel-salts",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/nickel-sulfate",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/oil-and-gas",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/oil-and-gas-products",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/oil-equivalent",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/other",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/other-specialty-plant-nutrients",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/potassium",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/potassium-chloride-and-potassium-sulfate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/potassium-nitrate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/potassium-nitrate-and-sodium-potassium-nitrate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/precious-metals-concentrate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/rhodium",
+      "destination": "/mining/commodity/pgm",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/ruthenium",
+      "destination": "/mining/commodity/pgm",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/saprolite",
+      "destination": "/mining/commodity/nickel",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/semi-soft-coal",
+      "destination": "/mining/commodity/coal",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/semi-soft-coking-coal",
+      "destination": "/mining/commodity/coal",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/silver-lead-zinc",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/silver-lead-zinc-ore",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/sodium-nitrate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/sodium-sulphate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/specialty-blends",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/spodumene",
+      "destination": "/mining/commodity/lithium",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/spodumene-concentrate",
+      "destination": "/mining/commodity/lithium",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/sulfur",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/sulphur",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/sulphur-concentrate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/sulphuric-concentrate",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/thermal-coal",
+      "destination": "/mining/commodity/coal",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/tin",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/vanadium",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/vanadium-pentoxide",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/zinc-lead",
+      "destination": "/mining/commodities",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/zinc-alloy",
+      "destination": "/mining/commodity/zinc",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/zinc-clinker",
+      "destination": "/mining/commodity/zinc",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/zinc-concentrate",
+      "destination": "/mining/commodity/zinc",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/zinc-oxide",
+      "destination": "/mining/commodity/zinc",
+      "permanent": true
+    },
+    {
+      "source": "/mining/commodity/zircon",
+      "destination": "/mining/commodity/mineral-sands",
+      "permanent": true
     }
   ],
-  "rewrites": [
+  "headers": [
     {
-      "source": "/mining/((?!data/|assets/|favicon|robots|sitemap|sql-wasm|world-110m).*)",
-      "destination": "/mining/index.html"
+      "source": "/mining/data/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }

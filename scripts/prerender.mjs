@@ -1,303 +1,74 @@
-// Render the actual React pages with embedded route data, metadata and sitemap.
-// Runs after Vite through bun run build.
-
+// Writes every page as HTML with its own data file, plus the sitemap and the 404 page. Runs after Vite, through
+// `bun run build`.
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import initSqlJs from "sql.js";
 import { createServer } from "vite";
-import {
-  aggregateProductionBy,
-  comparableQuarterlyPivot,
-  commodityLabel,
-  COMPANY_TICKERS,
-  normalizeCommodity,
-  latestProductionQuarter,
-  rankMinesForLatestQuarter,
-  slugify,
-} from "../src/constants.js";
+import { buildDataset, buildPages, explorerIndex, recordsFile } from "../src/pageData.js";
+import { pageFile } from "../src/pages.js";
+import { loadTables } from "./load-tables.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DIST = path.join(ROOT, "dist", "mining"); // vite outDir (site lives under /mining/)
+const DIST = path.join(ROOT, "dist", "mining"); // vite outDir (the site lives under /mining/)
+const LEDGER = path.join(ROOT, "data", "published-pages.json");
 const PREFIX = "/mining"; // public path prefix behind the www.kadoa.com reverse proxy
 const BASE = `https://www.kadoa.com${PREFIX}`;
+const MAX_HTML_BYTES = 1_000_000;
 
-const esc = (s) =>
-  String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const hash = (text) => createHash("sha256").update(text).digest("hex").slice(0, 12);
 
-const fmtValue = (v) => {
-  if (v == null) return "--";
-  if (Math.abs(v) >= 1000) return v.toLocaleString("en-US", { maximumFractionDigits: 1 });
-  if (Math.abs(v) >= 1) return v.toFixed(1);
-  return v.toFixed(3);
-};
+/** What a page's <head> says, and what the browser applies when it moves to the page without a reload. */
+export const headOf = ({ path, title, description, index }) => ({
+  title,
+  description,
+  url: `${BASE}${path}`,
+  robots: index ? "index, follow, max-image-preview:large" : "noindex, follow",
+});
 
-// ── data ─────────────────────────────────────────────────────────────────────
-
-async function loadData() {
-  const SQL = await initSqlJs();
-  const db = new SQL.Database(fs.readFileSync(path.join(ROOT, "public/data/mining.db")));
-  const read = (sql) => {
-    const out = [];
-    const stmt = db.prepare(sql);
-    while (stmt.step()) out.push(stmt.getAsObject());
-    stmt.free();
-    return out;
+export function renderHead(template, page) {
+  const head = headOf(page);
+  const set = (html, pattern, value) => {
+    if (!pattern.test(html)) throw new Error(`index.html has no ${pattern}`);
+    // A function, because a replacement string would read "$" in a value as a group.
+    return html.replace(pattern, (_match, before, after) => `${before}${esc(value)}${after}`);
   };
-  const production = read("SELECT * FROM production")
-    .map((r) => ({ ...r, commodity: normalizeCommodity(r.commodity) }))
-    .filter((r) => r.commodity !== null);
-  const mines = read("SELECT * FROM mines");
-  db.close();
-  return { production, mines };
+  let html = set(template, /(<title>)[^<]*(<\/title>)/, head.title);
+  for (const name of ["description", "robots", "twitter:title", "twitter:description"])
+    html = set(html, new RegExp(`(<meta name="${name}" content=")[^"]*(")`), name === "robots" ? head.robots : name.endsWith("title") ? head.title : head.description);
+  for (const [property, value] of [["og:title", head.title], ["og:description", head.description], ["og:url", head.url]])
+    html = set(html, new RegExp(`(<meta property="${property}" content=")[^"]*(")`), value);
+  html = set(html, /(<link rel="canonical" href=")[^"]*(")/, head.url);
+  // The dataset is described once, on the front page.
+  return page.path === "" ? html : html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
 }
 
-// Crawler-visible quarterly series table (quarters x commodities) — the
-// direct answer to "<company|mine> production by quarter" queries.
-function pivotTable(records, options) {
-  const pivot = comparableQuarterlyPivot(records, options);
-  if (!pivot.quarters.length) return "";
-  const head = `<tr><th>Quarter</th>${pivot.commodities
-    .map((c) => `<th>${esc(commodityLabel(c))} (${esc(pivot.unit[c])})</th>`)
-    .join("")}</tr>`;
-  const body = pivot.quarters
-    .map(
-      (q) =>
-        `<tr><td>${esc(q)}</td>${pivot.commodities
-          .map((c) => `<td>${pivot.get(c, q) != null ? esc(fmtValue(pivot.get(c, q))) : "--"}</td>`)
-          .join("")}</tr>`,
-    )
-    .join("");
-  return `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+/**
+ * Compares the pages with the ones published before (data/published-pages.json, one entry per page: a hash of its data
+ * and the day that last changed). A published page that is gone must have a redirect; otherwise the build stops.
+ */
+export function updateLedger(ledger, pages, redirects, updated) {
+  const next = {};
+  for (const { path, hash } of pages) next[path] = ledger[path]?.hash === hash ? ledger[path] : { hash, changed: updated };
+  const lost = Object.keys(ledger).filter((path) => !next[path] && !redirects.has(path));
+  if (lost.length) throw new Error(`${lost.length} published page(s) would vanish without a redirect in vercel.json: ${lost.join(", ")}`);
+  const broken = [...redirects].filter(([from, to]) => next[from] || !next[to]);
+  if (broken.length) throw new Error(`Redirects from a page that exists, or to one that does not: ${broken.map((pair) => pair.join(" to ")).join(", ")}`);
+  return next;
 }
 
-// ── route definitions ────────────────────────────────────────────────────────
-
-export function buildRoutes(production, mines) {
-  const routes = [];
-  const companies = [...new Set(production.map((p) => p.company))].sort();
-  const commodities = [...new Set(production.map((p) => p.commodity))].filter(Boolean).sort();
-  const mineById = new Map(mines.map((mine) => [mine.id, mine]));
-
-  routes.push(
-    {
-      path: "/production",
-      title: "Mining Production Data - Quarterly Volumes by Mine & Company | World Mining Monitor",
-      description: `${production.length.toLocaleString("en-US")} normalized production records from ${companies.length} global mining companies: mine, commodity, period, volume, and source filing. Filterable, CSV export.`,
-      h1: "Mining production data",
-      body: `<p>${production.length.toLocaleString("en-US")} normalized production records covering ${companies.length} global mining companies and ${commodities.length} commodities — mine, commodity, period, volume, and the source filing each figure came from. Filterable in the app, exportable as CSV.</p><p>Browse <a href="${PREFIX}/companies">all companies</a>, <a href="${PREFIX}/commodities">all commodities</a>, or <a href="${PREFIX}/mines">every tracked mine</a>.</p>`,
-    },
-    {
-      path: "/companies",
-      title: `Mining Companies Tracked - Production Data for ${companies.length} Producers | World Mining Monitor`,
-      description: `Mine-level production data for ${companies.length} global mining companies, extracted from their quarterly and annual reports.`,
-      h1: "Mining companies tracked",
-      body: `<ul>${companies
-        .map((c) => `<li><a href="${PREFIX}/company/${esc(slugify(c))}">${esc(c)} production data</a></li>`)
-        .join("")}</ul>`,
-    },
-    {
-      path: "/commodities",
-      title: "Mine Production by Commodity - Copper, Gold, Iron Ore & More | World Mining Monitor",
-      description: `Quarterly production volumes for ${commodities.length} commodities across ${companies.length} mining companies, from primary-source disclosures.`,
-      h1: "Production by commodity",
-      body: `<ul>${commodities
-        .map(
-          (c) =>
-            `<li><a href="${PREFIX}/commodity/${esc(slugify(c))}">${esc(commodityLabel(c))} production by company</a></li>`,
-        )
-        .join("")}</ul>`,
-    },
-    {
-      path: "/about",
-      title: "About the Data - Methodology & Sources | World Mining Monitor",
-      description:
-        "How the World Mining Monitor works: report discovery with Kadoa, extraction from company reports, source evidence, normalization, and validation. Open data under CC BY 4.0.",
-      h1: "About the data",
-      body: `<p>Kadoa discovers each new quarterly or annual report as it is published, extracts mine-level production from PDF and spreadsheet reports, then normalizes commodity names and units so volumes are comparable across companies that report in different measures. Newly extracted facts retain the original source value, report location, and transformation history.</p><p>Coverage is ${production.length.toLocaleString("en-US")} records across ${companies.length} companies and ${commodities.length} commodities. Open data under CC BY 4.0. Start with <a href="${PREFIX}/production">the production data</a>, <a href="${PREFIX}/companies">companies</a>, or <a href="${PREFIX}/commodities">commodities</a>.</p>`,
-    },
-  );
-
-  const largestMineRankings = new Map();
-  for (const commodity of commodities) {
-    const rows = production.filter((record) => record.commodity === commodity && record.metric === "production" && record.mine_id);
-    const { quarter: latest, ranked } = rankMinesForLatestQuarter(rows, mineById, commodity);
-    if (ranked.length >= 5) largestMineRankings.set(commodity, { latest, ranked, rows });
-  }
-
-  for (const company of companies) {
-    const rows = production.filter((p) => p.company === company);
-    const comms = [...new Set(rows.map((p) => p.commodity))].filter(Boolean).sort();
-    const latest = latestProductionQuarter(rows);
-    const commLabels = comms.map(commodityLabel);
-    const slug = slugify(company);
-
-    const latestRows = latest
-      ? rows.filter((p) => p.time_period === latest && p.metric === "production").slice(0, 40)
-      : [];
-    const table = latestRows.length
-      ? `<h2>${esc(company)} production — ${esc(latest)}</h2><table><thead><tr><th>Operation</th><th>Commodity</th><th>Volume</th></tr></thead><tbody>${latestRows
-          .map(
-            (r) =>
-              `<tr><td>${esc(r.operation || "")}</td><td>${esc(commodityLabel(r.commodity))}</td><td>${esc(fmtValue(r.value_normalized ?? r.value))} ${esc(r.unit_normalized || r.unit || "")}</td></tr>`,
-          )
-          .join("")}</tbody></table>`
-      : "";
-
-    const ticker = COMPANY_TICKERS[company];
-    const tickerSuffix = ticker ? ` (${ticker})` : "";
-    const series = pivotTable(rows, { preferCompanyTotals: true });
-    routes.push({
-      path: `/company/${slug}`,
-      title: `${company}${tickerSuffix} Production Data - ${commLabels.slice(0, 3).join(", ")} Output by Quarter | World Mining Monitor`,
-      description: `${company}${tickerSuffix} mine-level production volumes by quarter: ${commLabels.join(", ")}. ${rows.length} records extracted from ${company}'s own quarterly and annual reports${latest ? `, latest ${latest}` : ""}.`,
-      h1: `${company}${tickerSuffix}: quarterly production data`,
-      body: `<p>${esc(company)}${esc(tickerSuffix)} discloses mine-level production for ${esc(commLabels.join(", "))}. This page tracks ${rows.length} extracted records.${latest ? ` Latest reported quarterly production is ${esc(latest)}.` : ""}</p>${series ? `<h2>${esc(company)} production by quarter</h2>${series}` : ""}${table}<p><a href="${PREFIX}/companies">All mining companies</a></p>`,
-    });
-  }
-
-  for (const commodity of commodities) {
-    const rows = production.filter((p) => p.commodity === commodity && p.metric === "production");
-    const latest = latestProductionQuarter(rows);
-    const label = commodityLabel(commodity);
-    const slug = slugify(commodity);
-    const unit = rows.find((p) => p.unit_normalized)?.unit_normalized || "kt";
-
-    // Company ranking for the latest quarter — the crawler-visible answer to
-    // "who produces the most X".
-    const companyAggregates = aggregateProductionBy(
-      rows.filter((record) => record.time_period === latest),
-      (record) => record.company,
-    );
-    const byCompany = new Map(
-      [...companyAggregates].map(([company, aggregate]) => [company, aggregate.value]),
-    );
-    const ranking = [...byCompany.entries()].sort((a, b) => b[1] - a[1]);
-    const rankingHtml = ranking.length
-      ? `<h2>Largest ${esc(label.toLowerCase())} producers — ${esc(latest)}</h2><ol>${ranking
-          .map(
-            ([c, v]) =>
-              `<li><a href="${PREFIX}/company/${esc(slugify(c))}">${esc(c)}</a> — ${esc(fmtValue(v))} ${esc(unit)}</li>`,
-          )
-          .join("")}</ol>`
-      : "";
-
-    routes.push({
-      path: `/commodity/${slug}`,
-      title: `${label} Production by Company${latest ? ` - ${latest}` : ""} | World Mining Monitor`,
-      description: `Who produces the most ${label.toLowerCase()}? ${ranking.length ? `${ranking[0][0]} leads` : "Company rankings"} among ${new Set(rows.map((p) => p.company)).size} tracked producers, from mine-level disclosures${latest ? `, latest ${latest}` : ""}.`,
-      h1: `${label} production by company`,
-      body: `<p>Mine-level ${esc(label.toLowerCase())} production extracted from company quarterly reports, normalized to ${esc(unit)}.</p>${rankingHtml}<p>${largestMineRankings.has(commodity) ? `<a href="${PREFIX}/largest-${slug}-mines">Largest ${esc(label.toLowerCase())} mines in the world</a> · ` : ""}<a href="${PREFIX}/commodities">All commodities</a></p>`,
-    });
-  }
-
-  // Per-mine pages: "<mine> production" queries. Only mines with actual
-  // production records get a page (and a sitemap entry).
-  const byMine = new Map();
-  for (const p of production) {
-    if (!p.mine_id) continue;
-    if (!byMine.has(p.mine_id)) byMine.set(p.mine_id, []);
-    byMine.get(p.mine_id).push(p);
-  }
-  const minesWithPage = [];
-  for (const [mineId, rows] of byMine) {
-    const mine = mineById.get(mineId);
-    if (!mine) continue;
-    const series = pivotTable(rows);
-    if (!series) continue;
-    minesWithPage.push(mine);
-    const comms = [...new Set(rows.map((p) => p.commodity))].filter(Boolean).sort().map(commodityLabel);
-    const latest = latestProductionQuarter(rows);
-    routes.push({
-      path: `/mine/${mineId}`,
-      title: `${mine.name} Mine Production by Quarter - ${comms.slice(0, 3).join(", ")} | World Mining Monitor`,
-      description: `${mine.name} (${mine.company}${mine.country ? `, ${mine.country}` : ""}) quarterly production: ${comms.join(", ")}${latest ? `, latest ${latest}` : ""}. From ${mine.company}'s own reports.`,
-      h1: `${mine.name}: production by quarter`,
-      body: `<p>${esc(mine.name)} is operated by <a href="${PREFIX}/company/${esc(slugify(mine.company))}">${esc(mine.company)}</a>${mine.country ? ` in ${esc(mine.country)}` : ""} and produces ${esc(comms.join(", "))}.</p>${series}<p><a href="${PREFIX}/mines">All tracked mines</a> · <a href="${PREFIX}/production">All production data</a></p>`,
-    });
-  }
-
-  // Index of every mine page. Without it the only inbound links a mine gets are
-  // from the top-25 "largest <commodity> mines" rankings, which left 104 of them
-  // orphaned (sitemap-only) in the Site Audit.
-  minesWithPage.sort((a, b) => a.name.localeCompare(b.name));
-  routes.push({
-    path: "/mines",
-    title: `Mines Tracked - Quarterly Production for ${minesWithPage.length} Operations | World Mining Monitor`,
-    description: `Quarterly production data for ${minesWithPage.length} individual mines worldwide, by operator and country, extracted from company reports.`,
-    h1: "Mines tracked",
-    body: `<p>Quarterly production for ${minesWithPage.length} individual operations, extracted from their operators' own reports. Also browse <a href="${PREFIX}/companies">by company</a> or <a href="${PREFIX}/commodities">by commodity</a>.</p><ul>${minesWithPage
-      .map(
-        (m) =>
-          `<li><a href="${PREFIX}/mine/${esc(m.id)}">${esc(m.name)}</a> — ${esc(m.company)}${m.country ? `, ${esc(m.country)}` : ""}</li>`,
-      )
-      .join("")}</ul>`,
-  });
-
-  // "Largest <commodity> mines" rankings: live counterpart to the annual
-  // listicles. Only commodities with enough mine-level coverage to rank.
-  for (const [commodity, { latest, ranked, rows }] of largestMineRankings) {
-    const label = commodityLabel(commodity);
-    const slug = slugify(commodity);
-    const unit = rows.find((p) => p.unit_normalized)?.unit_normalized || "kt";
-    routes.push({
-      path: `/largest-${slug}-mines`,
-      title: `${ranked.length} Largest ${label} Mines in the World - ${latest} Production | World Mining Monitor`,
-      description: `The biggest ${label.toLowerCase()} mines ranked by ${latest} disclosed production: ${ranked
-        .slice(0, 3)
-        .map((r) => r.mine.name)
-        .join(", ")} and more. Live data from operator reports.`,
-      h1: `Largest ${label.toLowerCase()} mines in the world`,
-      body: `<p>The biggest ${esc(label.toLowerCase())} mines ranked by disclosed production in ${esc(latest)}, normalized to ${esc(unit)}.</p><ol>${ranked
-        .map(
-          (r) =>
-            `<li><a href="${PREFIX}/mine/${esc(r.mine.id)}">${esc(r.mine.name)}</a> (${esc(r.mine.company)}${r.mine.country ? `, ${esc(r.mine.country)}` : ""}) — ${esc(fmtValue(r.value))} ${esc(unit)}</li>`,
-        )
-        .join("")}</ol><p><a href="${PREFIX}/commodity/${slug}">${esc(label)} production by company</a></p>`,
-    });
-  }
-
-  return routes;
+/** Redirects of vercel.json inside the site, as app-relative paths. */
+function siteRedirects() {
+  const { redirects } = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+  const inside = redirects.filter((r) => !r.has && r.source.startsWith(`${PREFIX}/`));
+  return new Map(inside.map((r) => [r.source.slice(PREFIX.length), r.destination.slice(PREFIX.length)]));
 }
 
-// ── templating ───────────────────────────────────────────────────────────────
-
-export function renderRoute(template, route) {
-  const url = `${BASE}${route.path}`;
-  // Function replacements throughout: replacement STRINGS treat `$` as
-  // capture-group syntax, which corrupts output when titles/values contain it.
-  let html = template
-    .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(route.title)}</title>`)
-    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/s, (_m, a, b) => `${a}${esc(route.description)}${b}`)
-    .replace(/(<link rel="canonical" href=")[^"]*(")/, (_m, a, b) => `${a}${url}${b}`)
-    .replace(/(<meta property="og:url" content=")[^"]*(")/, (_m, a, b) => `${a}${url}${b}`)
-    .replace(/(<meta property="og:title" content=")[^"]*(")/, (_m, a, b) => `${a}${esc(route.title)}${b}`)
-    .replace(
-      /(<meta\s+property="og:description"\s+content=")[^"]*(")/s,
-      (_m, a, b) => `${a}${esc(route.description)}${b}`,
-    )
-    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, (_m, a, b) => `${a}${esc(route.title)}${b}`)
-    .replace(
-      /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/s,
-      (_m, a, b) => `${a}${esc(route.description)}${b}`,
-    );
-
-  return html;
-}
-
-function injectPage(html, initialPage, renderPage) {
-  const payload = JSON.stringify(initialPage).replace(/</g, "\\u003c");
-  return html.replace('<div id="root"></div>', () => `<div id="root">${renderPage(initialPage)}</div><script id="page-data" type="application/json">${payload}</script>`);
-}
-
-async function buildShell() {
+async function loadRenderer() {
   const server = await createServer({
     configFile: false,
-    base: "/mining/",
+    base: `${PREFIX}/`,
     esbuild: { jsx: "automatic" },
     root: ROOT,
     server: { middlewareMode: true, hmr: false },
@@ -306,69 +77,63 @@ async function buildShell() {
     optimizeDeps: { noDiscovery: true },
   });
   try {
-    const mod = await server.ssrLoadModule("/src/renderPage.jsx");
-    return mod;
+    return await server.ssrLoadModule("/src/renderPage.jsx");
   } finally {
     await server.close();
   }
 }
 
-// ── main ─────────────────────────────────────────────────────────────────────
+function write(file, content) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+}
 
 async function prerender() {
-  const { production, mines } = await loadData();
+  const data = buildDataset(await loadTables());
+  const pages = buildPages(data).map((page) => {
+    const json = JSON.stringify({ ...headOf(page), data: page.data });
+    return { ...page, json, hash: hash(JSON.stringify(page.data)), version: hash(json) };
+  });
+
+  const redirects = siteRedirects();
+  const unredirected = data.mines.flatMap((mine) => mine.former_ids).filter((id) => !redirects.has(`/mine/${id}`));
+  if (unredirected.length) throw new Error(`Former mine ids without a redirect in vercel.json: ${unredirected.join(", ")}`);
+  const ledger = updateLedger(JSON.parse(fs.readFileSync(LEDGER, "utf8")), pages, redirects, data.updated);
+
   const template = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
-  const { renderPage, parseRoute } = await buildShell();
-  const routes = buildRoutes(production, mines);
-  function initialPage(route) {
-    let rows = production;
-    if (route.name === "company") rows = production.filter((r) => slugify(r.company) === route.slug);
-    if (route.name === "mine") rows = production.filter((r) => r.mine_id === route.slug);
-    if (route.name === "commodity" || route.name === "largestMines") rows = production.filter((r) => slugify(r.commodity) === route.slug);
-    return { route, data: { production: rows, mines }, complete: rows === production, latestQuarter: latestProductionQuarter(production) };
+  const { renderPage, parseRoute } = await loadRenderer();
+  const render = (html, route, page, extra = "") =>
+    html.replace('<div id="root"></div>', () => `<div id="root">${renderPage(route, page)}</div>`).replace("</head>", () => `${extra}</head>`);
+
+  let largest = { bytes: 0 };
+  for (const page of pages) {
+    const file = pageFile(page.path);
+    write(path.join(DIST, file), page.json);
+    const link = `<link rel="preload" as="fetch" crossorigin="anonymous" data-page href="${PREFIX}/${file}?v=${page.version}" />`;
+    const html = render(renderHead(template, page), parseRoute(PREFIX + page.path), page, link);
+    if (html.length > largest.bytes) largest = { bytes: html.length, path: page.path };
+    write(path.join(DIST, page.path, "index.html"), html);
   }
+  if (largest.bytes > MAX_HTML_BYTES) throw new Error(`${largest.path} is ${largest.bytes} bytes of HTML`);
 
+  // Vercel serves /404.html from the root of the output, with status 404, for any address without a file.
+  const notFound = { path: "", title: "Page not found | World Mining Monitor", description: "There is no page at this address.", index: false };
+  const notFoundHtml = render(renderHead(template, notFound), { name: "notFound", path: "", query: {} }, { data: null })
+    .replace("<html ", '<html data-page="not-found" ')
+    .replace(/\s*<link rel="canonical"[^>]*>/, "");
+  write(path.join(DIST, "..", "404.html"), notFoundHtml);
 
-  const unescape = (value) => value.replace(/&(amp|lt|gt|quot);/g, (_, name) => ({ amp: "&", lt: "<", gt: ">", quot: '"' })[name]);
-  const pageMetadata = Object.fromEntries(routes.map(({ path: routePath, title, description }) => [
-    `${PREFIX}${routePath}`, { title, description, url: `${BASE}${routePath}` },
-  ]));
-  pageMetadata[PREFIX] = {
-    title: unescape(template.match(/<title>([^<]+)<\/title>/)[1]),
-    description: unescape(template.match(/<meta\s+name="description"\s+content="([^"]+)"/)[1]),
-    url: template.match(/<link rel="canonical" href="([^"]+)"/)[1],
-  };
-  fs.mkdirSync(path.join(DIST, "data"), { recursive: true });
-  fs.writeFileSync(path.join(DIST, "data/page-metadata.json"), JSON.stringify(pageMetadata));
+  write(path.join(DIST, "data/production.json"), JSON.stringify(explorerIndex(data)));
+  for (const company of data.companies) write(path.join(DIST, `data/records/${data.slugOf.get(company)}.json`), JSON.stringify(recordsFile(data, company)));
 
-  let written = 0;
-  for (const r of routes) {
-    const dir = path.join(DIST, r.path.slice(1));
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, "index.html"), injectPage(renderRoute(template, r), initialPage(parseRoute(PREFIX + r.path, "")), renderPage));
-    written++;
-  }
+  const indexed = pages.filter((page) => page.index);
+  // The date a page's data last changed, not the day of the build.
+  const urls = indexed.map((page) => `<url><loc>${BASE}${page.path}</loc><lastmod>${ledger[page.path].changed}</lastmod></url>`);
+  write(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+  write(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
+  write(LEDGER, `${JSON.stringify(Object.fromEntries(Object.entries(ledger).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)}\n`);
 
-  fs.writeFileSync(path.join(DIST, "index.html"), injectPage(template, initialPage(parseRoute(PREFIX, "")), renderPage));
-
-  const today = new Date().toISOString().slice(0, 10);
-  // No trailing slash: `${BASE}/` 308s to `${BASE}`, which the audit flagged as a
-  // redirect in the sitemap.
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-  <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${BASE}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  ${routes
-    .map(
-      (r) =>
-        `<url><loc>${BASE}${r.path}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${r.path.split("/").length > 2 ? "0.7" : "0.9"}</priority></url>`,
-    )
-    .join("\n")}
-  </urlset>
-  `;
-  fs.writeFileSync(path.join(DIST, "sitemap.xml"), sitemap);
-  fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
-
-  console.log(`prerendered ${written} routes + sitemap.xml (${routes.length + 1} urls) + robots.txt`);
+  console.log(`${pages.length} pages, ${indexed.length} in the sitemap, latest quarter ${data.quarter}; largest HTML ${Math.round(largest.bytes / 1024)} KB (${largest.path || "/"})`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await prerender();

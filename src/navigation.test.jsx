@@ -37,27 +37,23 @@ test("kit navigation emits real links under the deployed mining prefix", () => {
   expect(renderToStaticMarkup(<Link href="https://www.kadoa.com/datasets">Datasets</Link>)).toContain('href="https://www.kadoa.com/datasets"');
 });
 
-test("the existing mines directory resolves to its own page", () => {
-  expect(parseRoute("/mining/mines", "")).toEqual({ name: "mines", query: {} });
+test("an address of no page is not the front page", () => {
+  expect(parseRoute("/mining/mines").name).toBe("mines");
+  expect(parseRoute("/mining/largest-gold-mines").name).toBe("largestMines");
+  expect(parseRoute("/mining").name).toBe("overview");
+  for (const path of ["/mining/nothing", "/mining/mine/a/b", "/mining/about/x"]) expect(parseRoute(path).name).toBe("notFound");
 });
 
-test("company HTML contains the real production UI and source controls before JavaScript loads", () => {
-  const html = renderPage({
-    route: { name: "company", slug: "bhp", query: {} },
-    latestQuarter: "Q2 2026",
+test("a mine page renders its figures and source controls before JavaScript loads", () => {
+  const figure = { value: 123, unit: "kt", company: "BHP", source_url: "https://example.com/report.pdf", source_excerpt: "Copper 123 kt" };
+  const html = renderPage(parseRoute("/mining/mine/a"), {
     data: {
-      mines: [],
-      production: [{
-        id: 1, company: "BHP", commodity: "copper", metric: "production",
-        time_period: "Q2 2026", value: 123, value_normalized: 123,
-        unit: "kt", unit_normalized: "kt", basis: "consolidated",
-        source_url: "https://example.com/report.pdf", source_excerpt: "Copper production was 123 kt.",
-      }],
+      id: "a", name: "A", kind: "mine", country: "Chile", lat: 0, lng: 0, operator: { name: "BHP", slug: "bhp" }, owners: [], parts: [], part_of: null,
+      commodities: ["copper"], latest: "Q2 2026", yearly: null, reported: null, undisclosed: [], rankings: [],
+      quarterly: { periods: ["Q2 2026"], series: [{ label: "Copper", commodity: "copper", unit: "kt", values: [figure] }] },
     },
   });
-  expect(html).toContain("Production by quarter");
   expect(html).toContain("123");
   expect(html).toContain('aria-haspopup="dialog"');
-  expect(html).not.toContain("Loading mining data");
-  expect(html).not.toContain("seo-shell");
+  expect(html).toContain('href="/mining/company/bhp"');
 });

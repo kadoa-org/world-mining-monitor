@@ -2,4 +2,4 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import App from "./App";
 export { parseRoute } from "./router";
-export function renderPage(initialPage) { return renderToString(<App initialPage={initialPage} />); }
+export const renderPage = (route, page) => renderToString(<App initial={{ route, page }} />);

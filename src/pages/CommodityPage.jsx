@@ -1,180 +1,107 @@
-import React, { useMemo } from "react";
-import {
-  aggregateProductionBy,
-  COMMODITY_COLORS,
-  commodityLabel,
-  compareMineProduction,
-  latestProductionQuarter,
-  productionBreadth,
-  quarterByPhysicalMine,
-  rankMinesForLatestQuarter,
-  topProducingCountry,
-  yearAgoQuarter,
-} from "../constants";
-import { ChangeTag, KeyFigures } from "../kit";
-import { Card, fmtInt, fmtValue, Link, SectionHeader, slugify } from "../ui";
+import React, { useState } from "react";
+import { commodityLabel, commodityName } from "../constants";
+import { ChangeTag, DataTable, KeyFigures } from "../kit";
+import { Change, CompanyLink, Dot, EvidenceDialog, EvidenceLink, fmtInt, fmtValue, Link, periodLabel, SectionHeader } from "../ui";
+import { mineColumns, withRank } from "./LargestMinesPage";
 
-// Company ranking for one commodity: latest-quarter production per company,
-// with the previous quarter alongside for a QoQ read.
-export default function CommodityPage({ data, slug }) {
-  const { production, commodityBySlug, mineById } = data;
-  const commodity = commodityBySlug.get(slug);
-
-  const records = useMemo(
-    () => production.filter((p) => p.commodity === commodity && p.metric === "production"),
-    [production, commodity],
-  );
-
-  // Latest quarter WITH data for this commodity (may lag the site-wide one).
-  const quarter = useMemo(() => latestProductionQuarter(records), [records]);
-
-  const prevQuarter = useMemo(() => {
-    if (!quarter) return null;
-    const q = Number(quarter[1]);
-    const y = Number(quarter.slice(3));
-    return q === 1 ? `Q4 ${y - 1}` : `Q${q - 1} ${y}`;
-  }, [quarter]);
-
-  const ranking = useMemo(() => {
-    const sum = (tp) => {
-      const aggregates = aggregateProductionBy(
-        records.filter((record) => record.time_period === tp),
-        (record) => record.company,
-      );
-      return new Map([...aggregates].map(([company, aggregate]) => [company, aggregate.value]));
-    };
-    const cur = sum(quarter);
-    const prev = prevQuarter ? sum(prevQuarter) : new Map();
-    return [...cur.entries()]
-      .map(([company, value]) => {
-        const prevVal = prev.get(company);
-        const qoq = prevVal > 0 ? ((value - prevVal) / prevVal) * 100 : null;
-        return { company, value, qoq };
-      })
-      .sort((a, b) => b.value - a.value);
-  }, [records, quarter, prevQuarter]);
-
-  const mineRanking = useMemo(
-    () => rankMinesForLatestQuarter(records.filter((record) => record.mine_id), mineById, commodity).ranked,
-    [records, mineById, commodity],
-  );
-
-  const stats = useMemo(() => {
-    const unit = records.find((p) => p.unit_normalized)?.unit_normalized || "kt";
-    return { unit };
-  }, [records]);
-
-  // Headline figures: who leads, which way comparable mines moved on a year earlier, and where output comes from.
-  const headline = useMemo(() => {
-    if (!quarter) return null;
-    const previousYear = yearAgoQuarter(quarter);
-    const breadth = previousYear ? productionBreadth(compareMineProduction(records, mineById, quarter, previousYear), commodity) : null;
-    const country = topProducingCountry(quarterByPhysicalMine(records, mineById, quarter));
-    const total = ranking.reduce((sum, r) => sum + r.value, 0);
-    const leader = ranking[0] ? { ...ranking[0], share: total > 0 ? (ranking[0].value / total) * 100 : null } : null;
-    return { previousYear, breadth, country, leader };
-  }, [records, mineById, quarter, commodity, ranking]);
-
-  if (!commodity) {
-    return (
-      <div className="dk-container page-main">
-        <h1 className="dk-h1">Commodity not found</h1>
-        <p className="text-regular text-ink_muted">
-          No production data for this commodity. <Link to="/commodities">Browse all commodities</Link>.
-        </p>
-      </div>
-    );
-  }
-
-  const label = commodityLabel(commodity);
-  const color = COMMODITY_COLORS[commodity] || "#6b7280";
-
+export default function CommodityPage({ data }) {
+  const [evidence, setEvidence] = useState(null);
+  const { commodity, slug, quarter, previous, ranking, companies, mines, breadth, country, world } = data;
+  const name = commodityName(commodity);
+  const year = periodLabel(data.year);
+  const leader = ranking[0];
   return (
     <div className="dk-container page-main">
+      {evidence && <EvidenceDialog record={evidence} onClose={() => setEvidence(null)} />}
       <p className="page-breadcrumb">
-        <Link to="/commodities">Commodities</Link> / {label}
+        <Link to="/commodities">Commodities</Link> / {commodityLabel(commodity)}
       </p>
-      <h1 className="dk-h1 flex items-center gap-3">
-        <span className="w-4 h-4 rounded-full inline-block shrink-0" style={{ backgroundColor: color }} />
-        {label} production by company
-      </h1>
-      <p className="page-lede">
-        Who produces the most {label.toLowerCase()}, taken from company quarterly reports.
-      </p>
+      <h1 className="dk-h1"><Dot commodity={commodity} />{commodityLabel(commodity)} production by company</h1>
+      <p className="page-lede">Who produces the most {name} among the companies we follow, taken from their own reports.</p>
 
-      {headline && (
-        <KeyFigures
-          context={`Disclosed production in ${quarter}. Changes compare mines reporting on the same basis a year earlier.`}
-          items={[
-            headline.leader && {
-              label: "Largest producer",
-              value: <Link to={`/company/${slugify(headline.leader.company)}`}>{headline.leader.company}</Link>,
-              note: `${fmtValue(headline.leader.value)} ${stats.unit}${headline.leader.share != null && ranking.length > 1 ? `, ${Math.round(headline.leader.share)}% of covered output` : ""}`,
-            },
-            headline.breadth && {
-              label: `Against ${headline.previousYear}`,
-              value: `${headline.breadth.lower} of ${headline.breadth.mines} mines lower`,
-              title: `${headline.breadth.higher} higher, ${headline.breadth.mines - headline.breadth.lower - headline.breadth.higher} unchanged, among mines reporting on the same basis in both quarters`,
-              note: <><ChangeTag value={headline.breadth.median} good="up" size="small" /> median mine</>,
-            },
-            // A country share from one or two mines says more about coverage than about where output comes from.
-            headline.country && headline.country.mines >= 3 && {
-              label: "Top producing country",
-              value: headline.country.country,
-              note: `${Math.round(headline.country.share)}% of output at ${fmtInt(headline.country.mines)} covered ${headline.country.mines === 1 ? "mine" : "mines"}`,
-            },
-          ]}
-        />
+      <KeyFigures
+        context={breadth ? `Full year ${year}, and ${quarter} against ${previous} at mines reported for both.` : `Full year ${year}.`}
+        items={[
+          leader && {
+            label: "Largest company",
+            value: <CompanyLink company={leader.company} />,
+            note: `${fmtValue(leader.year.value)} ${leader.year.unit} in ${year}`,
+          },
+          mines[0] && {
+            label: "Largest mine",
+            value: <Link to={`/mine/${mines[0].mine.id}`}>{mines[0].mine.name}</Link>,
+            note: `${fmtValue(mines[0].year.value)} ${mines[0].year.unit} in ${year}`,
+          },
+          breadth?.mines >= 5 && {
+            label: `Against ${previous}`,
+            value: `${breadth.lower} of ${breadth.mines} mines lower`,
+            title: `${breadth.higher} higher, ${breadth.mines - breadth.lower - breadth.higher} unchanged`,
+            note: <><ChangeTag value={breadth.median} good="up" size="small" /> median mine</>,
+          },
+          country && { label: "Top country in our data", value: country.name, note: `${Math.round(country.share)}% of output at the mines we have` },
+        ]}
+      />
+
+      {ranking.length > 0 && (
+        <div className="page-section">
+          <SectionHeader
+            title={`Largest ${name} producers, ${year}`}
+            subtitle={`Full-year production in ${leader.year.unit}. Only the companies we follow, so other large producers are missing.`}
+            right={<Link to={`/production?commodity=${encodeURIComponent(commodity)}`}>All {name} figures</Link>}
+          />
+          <DataTable
+            rows={withRank(ranking)}
+            rowKey={(row) => row.company.name}
+            columns={[
+              { key: "rank", header: "#", align: "right", hideBelow: "sm" },
+              { key: "company", header: "Company", render: (row) => <CompanyLink company={row.company} /> },
+              { key: "basis", header: "Counts", hideBelow: "sm", render: (row) => BASIS[row.year.basis] ?? row.year.basis },
+              {
+                key: "year", header: `${year} (${leader.year.unit})`, align: "right",
+                render: (row) => <EvidenceLink record={row.year} onOpen={setEvidence} ariaLabel={`${fmtValue(row.year.value)} ${row.year.unit}, ${row.company.name}, ${year}: source`}>{fmtValue(row.year.value)}</EvidenceLink>,
+              },
+              { key: "change", header: `On ${year - 1}`, align: "right", render: (row) => <Change value={row.change} /> },
+            ]}
+          />
+          <p className="page-note">
+            A company's own share is used where it publishes one. Others publish all output of the mines they control, so two owners of one mine can both count it.
+          </p>
+        </div>
+      )}
+
+      {mines.length > 0 && (
+        <div className="page-section">
+          <SectionHeader
+            title={`Largest ${name} mines, ${year}`}
+            subtitle={`Output of the whole mine, whoever owns it.${world ? ` Our mines cover ${Math.round(world.percent)}% of world production.` : ""}`}
+            right={data.ranked && <Link to={`/largest-${slug}-mines`}>Full ranking of {name} mines</Link>}
+          />
+          <DataTable columns={mineColumns({ year: data.year, quarter, unit: mines[0].year.unit, commodity }, setEvidence)} rows={withRank(mines)} rowKey={(row) => row.mine.id} />
+        </div>
       )}
 
       <div className="page-section">
-        <SectionHeader
-          title={`Largest ${label.toLowerCase()} producers, ${quarter}`}
-          subtitle={`Disclosed mine-level production, ${stats.unit}. Change on ${prevQuarter}.`}
-          right={
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {mineRanking.length >= 5 ? (
-                <Link to={`/largest-${slug}-mines`}>Largest {label.toLowerCase()} mines →</Link>
-              ) : null}
-              <Link to={`/production?commodity=${encodeURIComponent(commodity)}`}>All {label} records →</Link>
-            </span>
-          }
+        <SectionHeader title="Companies reporting production" subtitle={`${companies.length} ${companies.length === 1 ? "company" : "companies"} in our data.`} />
+        <DataTable
+          rows={companies}
+          rowKey={(row) => row.company.name}
+          columns={[
+            { key: "company", header: "Company", render: (row) => <CompanyLink company={row.company} /> },
+            { key: "latest", header: "Latest period", render: (row) => periodLabel(row.latest) },
+            { key: "figures", header: "Production figures", align: "right", render: (row) => fmtInt(row.figures) },
+          ]}
         />
-        <Card className="overflow-hidden">
-          <div className="grid gap-3 px-4 grid-cols-[24px_minmax(0,1fr)_72px_64px] sm:grid-cols-[40px_1fr_140px_110px] text-mini font-medium text-ink_muted min-h-9 py-2 items-center border-b border-stroke">
-            <span className="text-right">#</span>
-            <span>Company</span>
-            <span className="text-right"><span className="sm:hidden">{stats.unit}</span><span className="hidden sm:inline">Production ({stats.unit})</span></span>
-            <span className="text-right">Change</span>
-          </div>
-          <div className="text-small [&>*:nth-child(even)]:bg-muted/30">
-            {ranking.map((r, i) => (
-              <div
-                key={r.company}
-                className="grid gap-3 px-4 grid-cols-[24px_minmax(0,1fr)_72px_64px] sm:grid-cols-[40px_1fr_140px_110px] h-10 items-center border-b border-stroke_soft last:border-b-0"
-              >
-                <span className="text-right text-mini text-ink_faint tabular-nums">{i + 1}</span>
-                <span className="truncate">
-                  <Link to={`/company/${slugify(r.company)}`}>{r.company}</Link>
-                </span>
-                <span className="text-right tabular-nums font-medium">{fmtValue(r.value)}</span>
-                <span
-                  className={`text-right tabular-nums ${r.qoq == null ? "text-ink_faint" : r.qoq >= 0 ? "text-buy" : "text-sell"}`}
-                >
-                  {r.qoq == null ? "--" : `${r.qoq >= 0 ? "+" : ""}${r.qoq.toFixed(1)}%`}
-                </span>
-              </div>
-            ))}
-            {ranking.length === 0 && (
-              <div className="px-4 py-6 text-ink_muted">No quarterly records for {quarter}.</div>
-            )}
-          </div>
-        </Card>
-        <p className="page-note">
-          Only companies that disclose mine-level {label.toLowerCase()} volumes are ranked. This is disclosed production,
-          not a complete global census.
-        </p>
       </div>
     </div>
   );
 }
+
+/** What a company's total counts. */
+export const BASIS = {
+  attributable: "Its own share",
+  equity: "Its own share",
+  consolidated: "Mines it controls, in full",
+  "100% basis": "Every mine in full",
+  contained: "Contained metal",
+  payable: "Payable metal",
+};

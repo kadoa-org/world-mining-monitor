@@ -1,150 +1,94 @@
 import React, { useMemo, useState } from "react";
-import {
-  COMMODITY_COLORS,
-  commodityLabel,
-  comparableQuarterlyPivot,
-  latestProductionQuarter,
-  splitProductionSeriesKey,
-} from "../constants";
-import { latestPerMineCommodity } from "../data";
+import { commodityLabel, commodityName } from "../constants";
 import MiningMap from "../MiningMapLoader";
-import {
-  Card,
-  EvidenceDialog,
-  EvidenceLink,
-  fmtInt,
-  Link,
-  QuarterlySeriesTable,
-  SectionHeader,
-  StatGrid,
-  slugify,
-} from "../ui";
+import { Card, CompanyLink, EvidenceDialog, Link, SectionHeader, SeriesTable, StatGrid } from "../ui";
+import { KIND } from "./MinesPage";
 
-const mineSeriesLabel = (series, mineId) => {
-  const [commodity, productForm, basis] = splitProductionSeriesKey(series);
-  const basisLabel =
-    mineId === "bhp-waio" && basis === "equity"
-      ? "BHP share"
-      : mineId === "bhp-waio" && basis === "consolidated"
-        ? "100% basis"
-        : basis.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
-  const formLabel = productForm
-    ? productForm.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
-    : null;
-  return [commodityLabel(commodity), formLabel, basis === "unknown" ? null : basisLabel].filter(Boolean).join(" · ");
-};
-
-// Per-mine page: the structured answer to "<mine> production" queries —
-// quarterly output series straight from the operator's own reports.
-export default function MinePage({ data, slug }) {
-  const { production, mineById } = data;
-  const mine = mineById.get(slug);
-  const [evidenceRecord, setEvidenceRecord] = useState(null);
-
-  const records = useMemo(() => production.filter((p) => p.mine_id === slug), [production, slug]);
-  const pivot = useMemo(() => comparableQuarterlyPivot(records), [records]);
-
-  const commodities = useMemo(() => [...new Set(records.map((p) => p.commodity))].filter(Boolean).sort(), [records]);
-
-  const mineProduction = useMemo(() => {
-    const latest = latestPerMineCommodity(records);
-    const map = new Map();
-    for (const p of latest) {
-      if (!p.mine_id || !Number.isFinite(p.value_normalized)) continue;
-      const existing = map.get(p.mine_id) || { total_kt: 0, commodities: {}, records: [] };
-      const kt = p.value_normalized;
-      existing.total_kt += kt;
-      existing.commodities[p.commodity] = (existing.commodities[p.commodity] || 0) + kt;
-      existing.records.push(p);
-      map.set(p.mine_id, existing);
-    }
-    return map;
-  }, [records]);
-
-  if (!mine) {
-    return (
-      <div className="dk-container page-main">
-        <h1 className="dk-h1">Mine not found</h1>
-        <p className="text-regular text-ink_muted">
-          No production data for this mine. <Link to="/production">Browse all production data</Link>.
-        </p>
-      </div>
-    );
-  }
-
+export default function MinePage({ data }) {
+  const [evidence, setEvidence] = useState(null);
+  const { id, name, kind, operator, owners, parts, part_of, quarterly, yearly, reported, undisclosed } = data;
+  const points = useMemo(() => [{ mine: data, values: data.commodities.map((commodity) => ({ commodity })) }], [data]);
+  const table = (series) => <SeriesTable {...series} name={name} onOpen={setEvidence} />;
+  const plant = kind === "smelter" || kind === "recycler";
   return (
     <div className="dk-container page-main">
-      {evidenceRecord ? (
-        <EvidenceDialog record={evidenceRecord} onClose={() => setEvidenceRecord(null)} />
-      ) : null}
-      <p className="page-breadcrumb">
-        <Link to={`/company/${slugify(mine.company)}`}>{mine.company}</Link> / {mine.name}
-      </p>
-      <h1 className="dk-h1">{mine.name}: production by quarter</h1>
+      {evidence && <EvidenceDialog record={evidence} onClose={() => setEvidence(null)} />}
+      <p className="page-breadcrumb"><Link to="/mines">Mines</Link> / {name}</p>
+      <h1 className="dk-h1">{name} production</h1>
       <p className="page-lede">
-        Quarterly production volumes for {mine.name}, extracted from {mine.company}'s own quarterly and annual reports.
+        {plant
+          ? `Output of ${name}, a ${KIND[kind].toLowerCase()}, from the reports of ${operator.name}. It processes ore from other mines, so it is not ranked as a mine.`
+          : `Output of ${kind === "complex" ? "a group of mines reported together" : "the whole mine, whoever owns it"}, by quarter and year, from company reports.`}
       </p>
 
       <StatGrid
         items={[
-          { label: "Operator", value: mine.company },
-          { label: "Country", value: mine.country || "--" },
-          { label: "Commodities", value: fmtInt(commodities.length), sub: commodities.map(commodityLabel).join(", ") },
-          { label: "Latest quarter", value: latestProductionQuarter(records) || "--" },
+          { label: "Company", value: <CompanyLink company={operator} /> },
+          { label: "Country", value: data.country },
+          { label: "Commodities", value: data.commodities.map(commodityLabel).join(", ") || "Not known" },
+          { label: "Latest quarter", value: data.latest ?? "None" },
         ]}
       />
+      {owners.length > 0 && (
+        <p className="page-note">
+          Owners in our data: {owners.map((owner, i) => <React.Fragment key={owner.name}>{i > 0 && ", "}<CompanyLink company={owner} /> {owner.share}%</React.Fragment>)}.
+          {part_of && <> Also counted in <Link to={`/mine/${part_of.id}`}>{part_of.name}</Link>.</>}
+        </p>
+      )}
+      {parts.length > 0 && (
+        <p className="page-note">
+          Includes {parts.map((part, i) => <React.Fragment key={part.id}>{i > 0 && ", "}<Link to={`/mine/${part.id}`}>{part.name}</Link></React.Fragment>)}.
+        </p>
+      )}
 
-      <div className="page-section">
-        <SectionHeader
-          title="Quarterly production"
-          subtitle="Comparable volumes by commodity, product form, and reporting basis. Select a value to view its source."
-          right={<Link to={`/company/${slugify(mine.company)}`}>All {mine.company} data →</Link>}
-        />
-        <Card className="overflow-hidden">
-          <QuarterlySeriesTable
-            pivot={pivot}
-            labelFor={(series) => mineSeriesLabel(series, slug)}
-            colorFor={(series) => COMMODITY_COLORS[splitProductionSeriesKey(series)[0]] || "#6b7280"}
-            renderValue={(series, quarter, formattedValue) => {
-              const [record] = pivot.getRecords(series, quarter);
-              if (record?.derived_from && !record.source_url) return <span title={`Derived: ${record.derived_from}`}>{formattedValue}</span>;
-              if (!record?.source_url) return formattedValue;
-              const seriesLabel = mineSeriesLabel(series, slug);
-              const actionLabel = record.verification ? "view source details" : "open source in a new tab";
-              return (
-                <EvidenceLink
-                  record={record}
-                  onOpen={setEvidenceRecord}
-                  className="dk-value-link"
-                  ariaLabel={`${formattedValue} ${pivot.unit[series]}, ${seriesLabel}, ${quarter}; ${actionLabel}`}
-                >
-                  {formattedValue}
-                </EvidenceLink>
-              );
-            }}
-          />
-          {!pivot.quarters.length && (
-            <p className="px-4 py-6 text-small text-ink_muted">No quarterly production records for this mine.</p>
-          )}
-        </Card>
-      </div>
-
-      {mine.lat != null && mine.lng != null && (
+      {quarterly && (
         <div className="page-section">
-          <SectionHeader title="Location" />
-          <Card className="overflow-hidden">
-            <MiningMap
-              mines={[mine]}
-              mineProduction={mineProduction}
-              height={420}
-              center={[mine.lat, mine.lng]}
-              zoom={5}
-              scaleByOutput={false}
-              popupAction="company"
-            />
-          </Card>
+          <SectionHeader title="Output by quarter" subtitle="Whole mine, calendar quarters. Select a figure to see its source." />
+          {table(quarterly)}
         </div>
       )}
+      {yearly && (
+        <div className="page-section">
+          <SectionHeader title="Output by year" subtitle="Whole mine, calendar years." />
+          {table(yearly)}
+        </div>
+      )}
+      {undisclosed.length > 0 && (
+        <div className="page-section">
+          <SectionHeader title="Not disclosed" />
+          {undisclosed.map((gap) => (
+            <p key={gap.commodity} className="page-note">
+              {commodityLabel(gap.commodity)} output is unknown. {gap.reason}{gap.group_total ? ` The company reports ${gap.group_total}.` : ""}
+            </p>
+          ))}
+        </div>
+      )}
+      {!quarterly && !yearly && !reported && undisclosed.length === 0 && (
+        <p className="page-section">No production figure for this {plant ? "plant" : "mine"} yet. {operator.slug && <>See <CompanyLink company={operator} /> for what the company reports.</>}</p>
+      )}
+
+      {reported && (
+        <div className="page-section">
+          <SectionHeader
+            title={plant ? "Reported by quarter" : "As the owners report it"}
+            subtitle={plant ? "By commodity, product and basis." : "The figures behind the output above, by product and basis. A share is one owner's part of the mine."}
+          />
+          {table(reported)}
+        </div>
+      )}
+
+      {data.rankings.length > 0 && !plant && (
+        <p className="page-note">
+          Compare with the largest {data.rankings.map((r, i) => <React.Fragment key={r.slug}>{i > 0 && ", "}<Link to={`/largest-${r.slug}-mines`}>{commodityName(r.commodity)}</Link></React.Fragment>)} mines.
+        </p>
+      )}
+
+      <div className="page-section">
+        <SectionHeader title="Location" subtitle="Approximate." />
+        <Card className="overflow-hidden">
+          <MiningMap key={id} points={points} height={420} center={[data.lat, data.lng]} zoom={5} linked={false} />
+        </Card>
+      </div>
     </div>
   );
 }

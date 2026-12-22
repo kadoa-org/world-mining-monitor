@@ -3,27 +3,16 @@ import React, { useMemo } from "react";
 import { CircleMarker, Tooltip as LeafletTooltip, MapContainer, Popup, TileLayer } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import "leaflet/dist/leaflet.css";
-import { BUBBLE_MAX, BUBBLE_MIN, COMMODITY_COLORS, commodityLabel } from "./constants";
-import { navigate } from "./router";
-import { slugify } from "./ui";
+import { COMMODITY_COLORS, commodityLabel } from "./constants";
+import { navigate, withBase } from "./router";
+
+const BUBBLE_MIN = 4;
+const BUBBLE_MAX = 22;
 
 function getBubbleRadius(output, logMax) {
   if (!output || output <= 0) return BUBBLE_MIN;
   const normalized = Math.log10(output + 1) / logMax;
   return BUBBLE_MIN + normalized * (BUBBLE_MAX - BUBBLE_MIN);
-}
-
-function getPrimaryCommodity(commodities) {
-  if (!commodities) return "copper";
-  let max = 0;
-  let primary = "copper";
-  for (const [commodity, value] of Object.entries(commodities)) {
-    if (value > max) {
-      max = value;
-      primary = commodity;
-    }
-  }
-  return primary;
 }
 
 function formatOutput(value, unit) {
@@ -63,32 +52,20 @@ function createClusterIcon(cluster) {
   });
 }
 
-export default function MiningMap({
-  mines,
-  mineProduction,
-  height = 560,
-  center = [20, 10],
-  zoom = 2,
-  scaleByOutput = true,
-  showOutputValues = scaleByOutput,
-  popupAction = "operation",
-}) {
+/**
+ * `points`: { mine, values: [{ commodity, value?, unit? }] }. Without values a circle only marks the place. `linked`
+ * adds a link to the mine's page.
+ */
+export default function MiningMap({ points, height = 560, center = [20, 10], zoom = 2, scaleByOutput = false, period, linked = true }) {
   const markers = useMemo(() => {
-    const withProd = mines
-      .filter((m) => mineProduction.has(m.id))
-      .map((mine) => ({ mine, prod: mineProduction.get(mine.id) }));
-    const outputFor = (prod) => prod.output_value ?? prod.total_kt ?? 0;
-    const maxOutput = Math.max(...withProd.map((m) => outputFor(m.prod)), 1);
-    const logMax = Math.log10(maxOutput + 1);
-    return withProd.map(({ mine, prod }) => {
-      const primary = scaleByOutput
-        ? getPrimaryCommodity(prod.commodities)
-        : Object.keys(prod.commodities || {})[0] || mine.commodities?.[0] || "copper";
-      const color = COMMODITY_COLORS[primary] || "#6b7280";
-      const radius = scaleByOutput ? getBubbleRadius(outputFor(prod), logMax) : BUBBLE_MIN + 2;
-      return { mine, prod, color, radius };
-    });
-  }, [mines, mineProduction, scaleByOutput]);
+    const outputOf = (point) => (typeof point.values[0]?.value === "number" ? point.values[0].value : 0);
+    const logMax = Math.log10(Math.max(...points.map(outputOf), 1) + 1);
+    return points.map((point) => ({
+      ...point,
+      color: COMMODITY_COLORS[point.values[0]?.commodity] || "#6b7280",
+      radius: scaleByOutput ? getBubbleRadius(outputOf(point), logMax) : BUBBLE_MIN + 2,
+    }));
+  }, [points, scaleByOutput]);
 
   return (
     <div style={{ width: "100%", height }}>
@@ -124,19 +101,8 @@ export default function MiningMap({
           showCoverageOnHover={false}
           iconCreateFunction={createClusterIcon}
         >
-          {markers.map(({ mine, prod, color, radius }) => {
-            const sorted = Object.entries(prod.commodities)
-              .sort(([, a], [, b]) => b - a)
-              .slice(0, 6);
-            const recordPeriods = [...new Set(prod.records.map((record) => record.time_period).filter(Boolean))];
-            const period = recordPeriods.length === 1 ? recordPeriods[0] : "";
-            const actionIsCompany = popupAction === "company";
-            const actionPath = actionIsCompany
-              ? `/company/${slugify(mine.company)}`
-              : `/mine/${mine.id}`;
-            const actionLabel = actionIsCompany ? "View company" : "View operation";
-            const actionContext = actionIsCompany ? mine.company : mine.name;
-
+          {markers.map(({ mine, values, color, radius }) => {
+            const known = values.some(({ value }) => value !== undefined);
             return (
               <CircleMarker
                 key={mine.id}
@@ -180,56 +146,28 @@ export default function MiningMap({
                       </dl>
 
                       <div className="mine-popup-production">
-                        <h4>{showOutputValues ? "Production" : "Reported commodities"}</h4>
-                        {showOutputValues ? (
-                          <dl>
-                            {sorted.map(([commodity, value]) => (
-                              <div key={commodity}>
-                                <dt>
-                                  <span
-                                    className="mine-popup-dot"
-                                    style={{ backgroundColor: COMMODITY_COLORS[commodity] || "#6b7280" }}
-                                    aria-hidden="true"
-                                  />
-                                  {commodityLabel(commodity)}
-                                </dt>
-                                <dd>{formatOutput(value, prod.units?.[commodity])}</dd>
-                              </div>
-                            ))}
-                          </dl>
-                        ) : (
-                          <ul>
-                            {sorted.map(([commodity]) => (
-                              <li key={commodity}>
-                                <span
-                                  className="mine-popup-dot"
-                                  style={{ backgroundColor: COMMODITY_COLORS[commodity] || "#6b7280" }}
-                                  aria-hidden="true"
-                                />
+                        <h4>{known ? "Output" : "Commodities"}</h4>
+                        <dl>
+                          {values.slice(0, 6).map(({ commodity, value, unit }) => (
+                            <div key={commodity}>
+                              <dt>
+                                <span className="mine-popup-dot" style={{ backgroundColor: COMMODITY_COLORS[commodity] || "#6b7280" }} aria-hidden="true" />
                                 {commodityLabel(commodity)}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
+                              </dt>
+                              {value !== undefined && <dd>{formatOutput(value, unit)}</dd>}
+                            </div>
+                          ))}
+                        </dl>
                       </div>
-
-                      <p className="mine-popup-observations">
-                        {prod.records.length} production {prod.records.length === 1 ? "observation" : "observations"} in this view
-                      </p>
                     </div>
 
-                    <footer className="mine-popup-footer">
-                      <a
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigate(actionPath);
-                        }}
-                      >
-                        {actionLabel}
-                        <span className="sr-only">: {actionContext}</span>
-                      </a>
-                    </footer>
+                    {linked && (
+                      <footer className="mine-popup-footer">
+                        <a href={withBase(`/mine/${mine.id}`)} onClick={(event) => { event.preventDefault(); navigate(`/mine/${mine.id}`); }}>
+                          View {mine.name}
+                        </a>
+                      </footer>
+                    )}
                   </section>
                 </Popup>
               </CircleMarker>

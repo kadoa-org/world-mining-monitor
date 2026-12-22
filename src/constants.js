@@ -1,13 +1,11 @@
 export const COMMODITY_COLORS = {
   copper: "#fd7412",
   gold: "#fbbf24",
-  iron_ore: "#ef4444",
   "iron ore": "#ef4444",
   zinc: "#3b82f6",
   nickel: "#10b981",
   silver: "#94a3b8",
   coal: "#78716c",
-  aluminum: "#8b5cf6",
   aluminium: "#8b5cf6",
   alumina: "#a78bfa",
   bauxite: "#7c3aed",
@@ -17,135 +15,76 @@ export const COMMODITY_COLORS = {
   lithium: "#22d3ee",
   chromite: "#a3a3a3",
   diamonds: "#e879f9",
-  platinum: "#64748b",
-  palladium: "#78716c",
-  salt: "#a8a29e",
-  oil: "#854d0e",
-  titanium_dioxide: "#f472b6",
+  pgm: "#64748b",
   "titanium dioxide": "#f472b6",
-  copper_equivalent: "#fb923c",
-  "copper equivalent": "#fb923c",
-  ore: "#a8a29e",
   tungsten: "#ea580c",
   niobium: "#0ea5e9",
   phosphate: "#84cc16",
   manganese: "#d97706",
-  pgm: "#64748b",
-  "2e pgm": "#64748b",
-  "4e pgm": "#64748b",
-  "gold equivalent": "#fbbf24",
   uranium: "#16a34a",
-  tin: "#737373",
   "mineral sands": "#c084fc",
-  "recycling materials": "#a3a3a3",
-  "sulfuric acid": "#facc15",
-  ammonia: "#2dd4bf",
-  iron: "#ef4444",
 };
 
-// Merge display synonyms
-export const COMMODITY_ALIASES = {
-  aluminum: "aluminium",
-  iron_ore: "iron ore",
-  "titanium dioxide": "titanium_dioxide",
-  "copper equivalent": "copper_equivalent",
-  Copper: "copper",
-  "Copper - heap leach": "copper",
-  "Copper Cathodes": "copper",
-  "Copper Concentrates": "copper",
-  "copper concentrate": "copper",
-  "copper concentrates": "copper",
-  "copper sulfate": "copper",
-  "copper equivalents": "copper_equivalent",
-  Gold: "gold",
-  Silver: "silver",
-  Zinc: "zinc",
-  "Zinc in concentrate": "zinc",
-  "Zinc-refined and in concentrate": "zinc",
-  "zinc & lead": "zinc",
-  "zinc and lead": "zinc",
-  "zinc-lead": "zinc",
-  "zinc (lead)": "zinc",
-  "zinc equivalent": "zinc",
-  PGM: "pgm",
-  PGMs: "pgm",
-  "PGM (2E)": "pgm",
-  "PGM (3E)": "pgm",
-  "platinum group metals": "pgm",
-  "platinum group metals (PGMs)": "pgm",
-  platinum: "pgm",
-  palladium: "pgm",
-  "precious metals": "pgm",
-  TPM: "pgm",
-  "TPM (gold, platinum, palladium)": "pgm",
-  "Sulfuric acid": "sulfuric_acid",
-  "sulfuric acid": "sulfuric_acid",
-  "Molybdenum": "molybdenum",
-  "Molybdenum Concentrates": "molybdenum",
-  "Molybdenum contained in concentrate": "molybdenum",
-  "Molybdenum in concentrate": "molybdenum",
-  "energy coal": "coal",
-  "metallurgical coal": "coal",
-  "steelmaking coal": "coal",
-  "manganese ore": "manganese",
-  "mineral sands": "mineral_sands",
-  "oil & gas": "oil",
-  "oil": "oil",
-  "lithium (LCE)": "lithium",
-  "lithium carbonate": "lithium",
-  "lithium carbonate equivalent": "lithium",
-  "chrome ore": "chromite",
-  "chromite concentrate": "chromite",
-  ferrochrome: "chromite",
-  "phosphate fertilizer": "phosphate",
-  "base metals": null,
-  "physical trade": null,
-  "concentrate metal products": null,
-  "refined metal products": null,
-  "multi-commodity": null,
-  metal: null,
-  "2e pgm": "pgm",
-  "4e pgm": "pgm",
-  "gold equivalent": null,
-  "copper_equivalent": null,
-  "copper equivalent": null,
-  "ncm precursor": null,
-  selenium: null,
-  silicon: null,
-  nepheline: null,
-  indium: null,
-  antimony: null,
-  bismuth: null,
-  gallium: null,
-  germanium: null,
-  tellurium: null,
-  "recycling materials": null,
-  "sulfuric_acid": null,
-  "sulfuric acid": null,
-  "titanium dioxide slag": null,
-  iron: "iron ore",
-  concentrate: null,
-  ore: null,
-  energy: null,
-  power: null,
-  freight: null,
+// Which page a reported commodity belongs to. Products of one metal share its page and keep their own name as the
+// product form, so nickel ore never adds to nickel metal. `null` leaves a figure out: equivalents and combined figures
+// ("zinc and lead") are not an amount of one commodity.
+const PRODUCTS = {
+  aluminium: ["aluminum"],
+  alumina: ["alumina hydrate"],
+  chromite: ["chrome", "chrome ore", "chromite concentrate", "ferrochrome", "ferro chrome"],
+  coal: ["energy coal", "metallurgical coal", "steelmaking coal", "thermal coal", "semi-soft coal", "semi-soft coking coal"],
+  cobalt: ["cobalt chloride"],
+  copper: ["copper concentrate", "copper concentrates", "copper sulfate", "copper cement"],
+  diamonds: ["diamond"],
+  gold: ["gold doré"],
+  "iron ore": ["iron", "iron_ore", "magnetite"],
+  lead: ["lead alloys"],
+  lithium: ["lithium carbonate", "lithium carbonate equivalent", "lithium hydroxide", "lithium and derivatives", "spodumene", "spodumene concentrate"],
+  manganese: ["manganese ore", "manganese alloys"],
+  "mineral sands": ["ilmenite", "zircon", "mineral_sands"],
+  nickel: ["nickel ore", "saprolite", "limonite", "nickel in matte", "nickel pig iron", "nickel salts", "nickel metal", "nickel sulfate", "nickel cakes", "ferronickel"],
+  "oil and gas": ["oil", "crude oil", "gas", "oil equivalent", "oil & gas", "oil and gas products"],
+  pgm: ["platinum", "palladium", "rhodium", "ruthenium", "iridium", "2e pgm", "4e pgm", "5e pgm", "3pe+au", "platinum group metals"],
+  phosphate: ["phosphate fertilizer", "dap equivalent"],
+  sulphur: ["sulfur", "sulphur concentrate", "sulphuric concentrate"],
+  "titanium dioxide": ["titanium_dioxide"],
+  vanadium: ["vanadium pentoxide"],
+  zinc: ["zinc concentrate", "zinc oxide", "zinc clinker", "zinc alloy"],
 };
+const NOT_ONE_COMMODITY = [
+  "base metals", "physical trade", "concentrate metal products", "refined metal products", "concentrate products",
+  "multi-commodity", "metal", "other", "concentrate", "ore", "energy", "power", "freight", "recycling materials",
+  "gold equivalent", "copper equivalent", "copper_equivalent", "zinc equivalent", "gold and silver", "zinc + lead",
+  "zinc & lead", "zinc and lead", "zinc-lead", "alumina/aluminium", "precious metals",
+];
+const PAGE_OF = new Map([
+  ...Object.entries(PRODUCTS).flatMap(([commodity, products]) => products.map((product) => [product, commodity])),
+  ...NOT_ONE_COMMODITY.map((name) => [name, null]),
+]);
 
-export function normalizeCommodity(c) {
-  if (!c) return null;
-  const mapped = COMMODITY_ALIASES[c];
-  if (mapped === null) return null;  // explicitly filtered out
-  return mapped || c;
+/** The page a reported commodity belongs to and, for a product of it, the product: { commodity, form } or null. */
+export function canonicalCommodity(reported) {
+  const name = reported?.trim().toLowerCase();
+  if (!name) return null;
+  if (!PAGE_OF.has(name)) return { commodity: name, form: null };
+  const commodity = PAGE_OF.get(name);
+  if (!commodity) return null;
+  const spelling = name.replace(/_/g, " ") === commodity || name === "aluminum" || name === "diamond" || name === "sulfur" || name === "platinum group metals";
+  return { commodity, form: spelling ? null : name };
 }
 
 // Display names for commodities that don't capitalize well
 export const COMMODITY_DISPLAY = {
   pgm: "PGM",
-  "iron ore": "Iron Ore",
 };
 
 export function commodityLabel(c) {
   return COMMODITY_DISPLAY[c] || c.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+}
+
+/** In running text: "gold", "platinum group metals". */
+export function commodityName(c) {
+  return c === "pgm" ? "platinum group metals" : c.replace(/_/g, " ");
 }
 
 // Company -> primary ticker mapping
@@ -204,12 +143,6 @@ export const COMPANY_TICKERS = {
   "Vedanta": "VEDL.NS",
   "Zijin Mining": "2899.HK",
 };
-
-export const REGIONS = ["All", "Americas", "Europe", "Asia Pacific", "Africa"];
-
-// Bubble size scale for a single comparable commodity/unit series.
-export const BUBBLE_MIN = 4;
-export const BUBBLE_MAX = 22;
 
 const productionSemanticKey = (record) =>
   `${record.unit_normalized || ""}|${record.product_form || ""}|${record.basis || "unknown"}`;
@@ -348,7 +281,7 @@ export function aggregateProductionBy(records, keyOf, options) {
 }
 
 // URL-safe slug for companies and commodities. Shared by the app (via ui.jsx)
-// and scripts/prerender.mjs — keep it here (plain JS, importable from node).
+// and the page builder, so keep it here (plain JS, importable from node).
 export function slugify(name) {
   if (!name) return "unknown";
   return String(name)
@@ -360,20 +293,8 @@ export function slugify(name) {
     .slice(0, 60);
 }
 
-export function latestProductionQuarter(records) {
-  let latest = null;
-  const quarterKey = (period) => period.slice(3) + period[1];
-  for (const record of records) {
-    if (record.metric !== "production" || !/^Q[1-4] \d{4}$/.test(record.time_period)) continue;
-    if (!latest || quarterKey(record.time_period) > quarterKey(latest)) latest = record.time_period;
-  }
-  return latest;
-}
-
 // Quarterly production pivot for a set of records: quarters (newest first,
-// capped) x top commodities by volume. Shared by the app pages and
-// scripts/prerender.mjs (plain JS, importable from node) — this table is the
-// crawler-visible answer to "<company|mine> production by quarter".
+// capped) x top commodities by volume.
 export function quarterlyPivot(
   records,
   {
@@ -428,126 +349,4 @@ export function comparableQuarterlyPivot(records, options = {}) {
     preferCompanyTotals: options.preferCompanyTotals ?? false,
   });
   return quarterlyPivot(selected, { seriesKey: productionSeriesKey, ...options });
-}
-
-export function rankMinesForLatestQuarter(records, mines, commodity) {
-  const quarter = latestProductionQuarter(records);
-  if (!quarter) return { quarter: null, ranked: [] };
-  const mineById = mines instanceof Map ? mines : new Map(mines.map((mine) => [mine.id, mine]));
-  const aggregates = aggregateProductionBy(
-    records.filter((record) => record.time_period === quarter),
-    (record) => record.mine_id,
-    { preferCompanyTotals: false },
-  );
-  const declares = (mine) => {
-    try {
-      const raw = Array.isArray(mine.commodities) ? mine.commodities : JSON.parse(mine.commodities || "[]");
-      const list = raw.map(normalizeCommodity).filter(Boolean);
-      return list.length === 0 || list.includes(commodity);
-    } catch {
-      return true;
-    }
-  };
-  const ranked = [...aggregates]
-    .map(([id, aggregate]) => ({ mine: mineById.get(id), value: aggregate.value }))
-    .filter((record) => record.mine && record.value > 0 && declares(record.mine))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 25);
-  return { quarter, ranked };
-}
-
-// Year-on-year production at comparable mines, for the overview headline.
-//
-// One physical mine can appear under several ids (the operator's and each partner's, e.g. BHP's and Rio Tinto's
-// Escondida), and one quarter can be reported several times over (a total, its product forms, payable and equity
-// shares). So each mine id's quarter is first resolved to one figure with aggregateProductionGroup, which returns
-// nothing when the records are ambiguous; a mine counts only when both quarters resolve with the same unit, the
-// same basis and the same product forms, so a switch from consolidated to attributable never reads as a collapse;
-// and each physical mine (name, country, commodity) keeps the id with the largest figure, the operator's 100%
-// rather than a partner's share. Smelters and refineries process other mines' output and are left out.
-const PROCESSING_PLANT = /smelter|refiner/i;
-const PROCESSING_OPERATORS = new Set(["Aurubis"]);
-const SEMANTICS_SEP = "\u001f";
-
-export function yearAgoQuarter(period) {
-  const match = /^Q([1-4]) (\d{4})$/.exec(period || "");
-  return match ? `Q${match[1]} ${Number(match[2]) - 1}` : null;
-}
-
-export function compareMineProduction(records, mines, current, previous) {
-  const mineById = mines instanceof Map ? mines : new Map(mines.map((mine) => [mine.id, mine]));
-  const resolve = (period) =>
-    aggregateProductionBy(
-      records.filter((record) => record.metric === "production" && record.time_period === period),
-      (record) => `${record.mine_id}${SEMANTICS_SEP}${record.commodity}`,
-      { preferCompanyTotals: true },
-    );
-  const semantics = (aggregate) =>
-    [...new Set(aggregate.records.map((record) => `${record.product_form || ""}|${record.basis || "unknown"}`))].sort().join(",");
-  const now = resolve(current);
-  const before = resolve(previous);
-  const byPhysicalMine = new Map();
-  for (const [key, a] of now) {
-    const [mineId, commodity] = key.split(SEMANTICS_SEP);
-    const mine = mineById.get(mineId);
-    const b = before.get(key);
-    if (!mine || !b || PROCESSING_PLANT.test(mine.name) || PROCESSING_OPERATORS.has(mine.company)) continue;
-    if (a.unit !== b.unit || !(b.value > 0) || !(a.value >= 0) || semantics(a) !== semantics(b)) continue;
-    const physical = `${mine.name.trim().toLowerCase()}|${mine.country}|${commodity}`;
-    const held = byPhysicalMine.get(physical);
-    if (!held || a.value > held.now) byPhysicalMine.set(physical, { mine, commodity, unit: a.unit, now: a.value, before: b.value });
-  }
-  return [...byPhysicalMine.values()].map((row) => ({ ...row, change: (row.now / row.before - 1) * 100 }));
-}
-
-// How many comparable mines produced less than a year earlier, and the median change. A count and a median are
-// used rather than a total because a single mis-extracted figure (a half-year read as a quarter) can swing a total
-// by tens of per cent, but moves one mine in a count and barely shifts a median.
-export function productionBreadth(rows, commodity) {
-  const changes = rows.filter((row) => row.commodity === commodity).map((row) => row.change).sort((a, b) => a - b);
-  if (!changes.length) return null;
-  const mid = changes.length / 2;
-  const median = changes.length % 2 ? changes[Math.floor(mid)] : (changes[mid - 1] + changes[mid]) / 2;
-  return {
-    mines: changes.length,
-    lower: changes.filter((change) => change < 0).length,
-    higher: changes.filter((change) => change > 0).length,
-    median,
-  };
-}
-
-// Output in one quarter by physical mine, resolved and deduplicated the same way as compareMineProduction: one
-// figure per mine id, then one id per physical mine (name, country), keeping the largest, which is the operator's
-// 100% figure rather than a partner's share. Only the commodity's most common unit is kept, so a country share
-// never adds kilotonnes to thousand ounces.
-export function quarterByPhysicalMine(records, mines, period) {
-  const mineById = mines instanceof Map ? mines : new Map(mines.map((mine) => [mine.id, mine]));
-  const aggregates = aggregateProductionBy(
-    records.filter((record) => record.metric === "production" && record.time_period === period && record.mine_id),
-    (record) => record.mine_id,
-    { preferCompanyTotals: true },
-  );
-  const byPhysicalMine = new Map();
-  for (const [mineId, aggregate] of aggregates) {
-    const mine = mineById.get(mineId);
-    if (!mine || PROCESSING_PLANT.test(mine.name) || PROCESSING_OPERATORS.has(mine.company) || !(aggregate.value > 0)) continue;
-    const physical = `${mine.name.trim().toLowerCase()}|${mine.country}`;
-    const held = byPhysicalMine.get(physical);
-    if (!held || aggregate.value > held.value) byPhysicalMine.set(physical, { mine, value: aggregate.value, unit: aggregate.unit });
-  }
-  const rows = [...byPhysicalMine.values()];
-  const unitCounts = new Map();
-  for (const row of rows) unitCounts.set(row.unit, (unitCounts.get(row.unit) ?? 0) + 1);
-  const unit = [...unitCounts].sort((a, b) => b[1] - a[1])[0]?.[0];
-  return rows.filter((row) => row.unit === unit);
-}
-
-// The country with the most output among covered mines, and its share of that output.
-export function topProducingCountry(rows) {
-  const total = rows.reduce((sum, row) => sum + row.value, 0);
-  if (!(total > 0)) return null;
-  const byCountry = new Map();
-  for (const row of rows) byCountry.set(row.mine.country, (byCountry.get(row.mine.country) ?? 0) + row.value);
-  const [country, value] = [...byCountry].sort((a, b) => b[1] - a[1])[0];
-  return { country, value, share: (value / total) * 100, unit: rows[0].unit, mines: rows.length };
 }

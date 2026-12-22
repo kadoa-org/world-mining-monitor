@@ -15,7 +15,7 @@ const TABS = [
 export default function Masthead({ route }) {
   const activeTab = (() => {
     if (route.name === "company" || route.name === "mine" || route.name === "mines") return "companies";
-    if (route.name === "commodity") return "commodities";
+    if (route.name === "commodity" || route.name === "largestMines") return "commodities";
     return route.name;
   })();
 

@@ -1,37 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
   aggregateProductionGroup,
+  canonicalCommodity,
   comparableQuarterlyPivot,
-  compareMineProduction,
-  quarterByPhysicalMine,
-  topProducingCountry,
-  productionBreadth,
-  yearAgoQuarter,
-  latestProductionQuarter,
   productionSeriesKey,
   quarterlyPivot,
   selectComparableProductionRecords,
 } from "./constants";
-
-describe("production freshness", () => {
-  test("uses actual quarterly production and retains future guidance separately", () => {
-    const guidance = production({ metric: "production_guidance", time_period: "Q2 2028", reported_period: "from Q4 FY28" });
-    const records = [production({ time_period: "Q4 2025" }), guidance, production({ time_period: "Q2 2026" })];
-    expect(latestProductionQuarter(records)).toBe("Q2 2026");
-    expect(quarterlyPivot(records).quarters).toEqual(["Q2 2026", "Q4 2025"]);
-    expect(records[1]).toBe(guidance);
-    expect(guidance.reported_period).toBe("from Q4 FY28");
-  });
-
-  test("does not claim a production quarter for guidance, sales, or annual records", () => {
-    expect(latestProductionQuarter([
-      production({ metric: "production_guidance", time_period: "Q2 2028" }),
-      production({ metric: "sales", time_period: "Q3 2026" }),
-      production({ time_period: "FY2026" }),
-    ])).toBeNull();
-    expect(latestProductionQuarter([])).toBeNull();
-  });
-});
 
 describe("quarterlyPivot", () => {
   test("distinguishes missing normalization from a reported zero", () => {
@@ -246,76 +221,17 @@ function production(overrides = {}) {
   };
 }
 
-describe("year-on-year production at comparable mines", () => {
-  const record = (mine_id, time_period, value, extra = {}) => ({
-    mine_id, time_period, commodity: "copper", metric: "production", value_normalized: value, unit_normalized: "kt",
-    product_form: null, basis: "consolidated", operation: null, ...extra,
+describe("canonicalCommodity", () => {
+  test("a product joins its metal's page under its own name", () => {
+    expect(canonicalCommodity("nickel ore")).toEqual({ commodity: "nickel", form: "nickel ore" });
+    expect(canonicalCommodity("Rhodium")).toEqual({ commodity: "pgm", form: "rhodium" });
   });
-  const mines = [
-    { id: "bhp-escondida", name: "Escondida", country: "Chile", company: "BHP" },
-    { id: "escondida", name: "Escondida", country: "Chile", company: "Rio Tinto" },
-    { id: "morenci", name: "Morenci", country: "United States", company: "Freeport-McMoRan" },
-    { id: "hamburg", name: "Hamburg Smelter", country: "Germany", company: "Aurubis" },
-  ];
-
-  test("keeps one figure per physical mine, the operator's rather than a partner's share", () => {
-    const rows = compareMineProduction(
-      [record("bhp-escondida", "Q2 2026", 311.9), record("bhp-escondida", "Q2 2025", 327.3), record("escondida", "Q2 2026", 96, { basis: "equity" }), record("escondida", "Q2 2025", 100, { basis: "equity" })],
-      mines, "Q2 2026", "Q2 2025",
-    );
-    expect(rows).toHaveLength(1);
-    expect(rows[0].mine.company).toBe("BHP");
-    expect(rows[0].change).toBeCloseTo(-4.7, 1);
+  test("another spelling is the same commodity", () => {
+    expect(canonicalCommodity("aluminum")).toEqual({ commodity: "aluminium", form: null });
+    expect(canonicalCommodity("iron_ore")).toEqual({ commodity: "iron ore", form: null });
   });
-
-  test("skips a mine whose basis changed between the quarters instead of reporting a collapse", () => {
-    const rows = compareMineProduction(
-      [record("morenci", "Q2 2026", 53, { basis: "attributable" }), record("morenci", "Q2 2025", 152)],
-      mines, "Q2 2026", "Q2 2025",
-    );
-    expect(rows).toHaveLength(0);
-  });
-
-  test("leaves smelters out, since they process other mines' output", () => {
-    const rows = compareMineProduction([record("hamburg", "Q2 2026", 92), record("hamburg", "Q2 2025", 80)], mines, "Q2 2026", "Q2 2025");
-    expect(rows).toHaveLength(0);
-  });
-
-  test("counts lower mines and takes the median change", () => {
-    const rows = [-50, -10, -2, 5].map((change) => ({ commodity: "copper", change }));
-    expect(productionBreadth(rows, "copper")).toEqual({ mines: 4, lower: 3, higher: 1, median: -6 });
-    expect(productionBreadth(rows, "gold")).toBeNull();
-  });
-
-  test("finds the same quarter a year earlier", () => {
-    expect(yearAgoQuarter("Q2 2026")).toBe("Q2 2025");
-    expect(yearAgoQuarter("H1 2026")).toBeNull();
-  });
-});
-
-describe("output by physical mine in one quarter", () => {
-  const record = (mine_id, value, extra = {}) => ({
-    mine_id, time_period: "Q2 2026", commodity: "copper", metric: "production", value_normalized: value, unit_normalized: "kt",
-    product_form: null, basis: "consolidated", operation: null, ...extra,
-  });
-  const mines = [
-    { id: "bhp-escondida", name: "Escondida", country: "Chile", company: "BHP" },
-    { id: "escondida", name: "Escondida", country: "Chile", company: "Rio Tinto" },
-    { id: "grasberg", name: "Grasberg", country: "Indonesia", company: "Freeport-McMoRan" },
-    { id: "olen", name: "Olen", country: "Belgium", company: "Aurubis" },
-  ];
-
-  test("counts a shared mine once and leaves processing plants out", () => {
-    const rows = quarterByPhysicalMine(
-      [record("bhp-escondida", 312), record("escondida", 96, { basis: "equity" }), record("grasberg", 93), record("olen", 83)],
-      mines, "Q2 2026",
-    );
-    expect(rows.map((row) => row.mine.id).sort()).toEqual(["bhp-escondida", "grasberg"]);
-  });
-
-  test("names the top country and its share of covered output", () => {
-    const rows = quarterByPhysicalMine([record("bhp-escondida", 300), record("grasberg", 100)], mines, "Q2 2026");
-    expect(topProducingCountry(rows)).toMatchObject({ country: "Chile", share: 75, mines: 2 });
-    expect(topProducingCountry([])).toBeNull();
+  test("a combined or equivalent figure is no amount of one commodity", () => {
+    expect(canonicalCommodity("zinc + lead")).toBeNull();
+    expect(canonicalCommodity("gold equivalent")).toBeNull();
   });
 });

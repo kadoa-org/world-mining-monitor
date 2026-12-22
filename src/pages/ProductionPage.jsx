@@ -1,310 +1,132 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { COMMODITY_COLORS, commodityLabel } from "../constants";
-import { getPrevPeriod } from "../data";
-import {
-  Card,
-  DownloadCsvButton,
-  EvidenceDialog,
-  EvidenceLink,
-  downloadCsv,
-  fmtInt,
-  fmtValue,
-  Link,
-  rowsToCsv,
-  SectionHeader,
-  SortHeader,
-  slugify,
-} from "../ui";
+import { commodityLabel } from "../constants";
+import { filterRecords, NO_FILTERS, readExplorer } from "../explorer";
+import { DataTable } from "../kit";
+import { loadCompanyRecords, loadExplorer } from "../pages";
+import { newestFirst } from "../periods";
+import { METRICS, recordColumns, toCsv } from "../records";
+import { Change, DownloadCsvButton, downloadCsv, EvidenceDialog, fmtInt, Link, periodLabel, SectionHeader, useSort } from "../ui";
 
-const MAX_RENDERED = 1000;
+const MAX_ROWS = 500;
+const SELECT = "h-10 px-2 text-small border border-stroke bg-white";
 
-function comparisonKey(record, period = record.time_period) {
-  return JSON.stringify([
-    record.company, record.mine_id, record.operation || "", record.commodity,
-    record.product_form || "", record.metric, record.basis || "unknown",
-    record.unit_normalized || "", period,
-  ]);
-}
-
-// Chronologically sortable key for a period label. Clean periods (Q/H/9M/FY)
-// order by year then specificity; free-text labels sink to the bottom.
-function periodKey(tp) {
-  if (!tp) return "0000";
-  const q = tp.match(/^Q([1-4]) (\d{4})$/);
-  if (q) return `${q[2]}-3-Q${q[1]}`;
-  const h = tp.match(/^H([12]) (\d{4})$/);
-  if (h) return `${h[2]}-2-H${h[1]}`;
-  const nm = tp.match(/^9M (\d{4})$/);
-  if (nm) return `${nm[1]}-2-N9`;
-  const fy = tp.match(/^FY\s?(\d{4})$/);
-  if (fy) return `${fy[1]}-1-FY`;
-  const ytd = tp.match(/^YTD (\d{4})$/);
-  if (ytd) return `${ytd[1]}-0-YT`;
-  return "0000";
-}
-
-const CSV_COLUMNS = [
-  ["company", "company"],
-  ["operation", "operation"],
-  ["commodity", "commodity"],
-  ["product_form", "product_form"],
-  ["metric", "metric"],
-  ["time_period", "period"],
-  ["value_normalized", "value"],
-  ["unit_normalized", "unit"],
-  ["qoq", "qoq_pct"],
-  ["country", "country"],
-  ["basis", "basis"],
-  ["source_url", "source_url"],
-  ["source_document_name", "source_document_name"],
-  ["source_page", "source_page"],
-  ["source_section", "source_section"],
-  ["source_table", "source_table"],
-  ["source_row", "source_row"],
-  ["source_column", "source_column"],
-  ["source_excerpt", "source_excerpt"],
-  ["reported_value", "reported_value"],
-  ["reported_unit", "reported_unit"],
-  ["reported_period", "reported_period"],
-  ["derived_from", "derived_from"],
-];
-
-export default function ProductionPage({ data, initialQuery = {} }) {
-  const { production, mineById, companies, commodities, periods } = data;
-  const [search, setSearch] = useState(initialQuery.search || "");
-  const [commodity, setCommodity] = useState(initialQuery.commodity || "all");
-  const [company, setCompany] = useState(initialQuery.company || "all");
-  const [period, setPeriod] = useState(initialQuery.period || "all");
-  const [metric, setMetric] = useState(initialQuery.metric || "production");
-  const [sort, setSort] = useState("-time_period");
-  const [evidenceRecord, setEvidenceRecord] = useState(null);
+/** The newest figures come with the page; the full table loads after it, so filters cover every figure. */
+export default function ProductionPage({ data, query }) {
+  const [records, setRecords] = useState(null);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [evidence, setEvidence] = useState(null);
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setSearch(initialQuery.search || "");
-    setCommodity(initialQuery.commodity || "all");
-    setCompany(initialQuery.company || "all");
-    setPeriod(initialQuery.period || "all");
-    setMetric(initialQuery.metric || "production");
-  }, [initialQuery.search, initialQuery.commodity, initialQuery.company, initialQuery.period, initialQuery.metric]);
+    const wanted = Object.fromEntries(Object.keys(NO_FILTERS).filter((key) => query[key]).map((key) => [key, query[key] === "all" ? "" : query[key]]));
+    setFilters({ ...NO_FILTERS, ...wanted });
+  }, [query.search, query.commodity, query.company, query.period, query.metric]);
 
-  // Compare only records from the same company, reporting basis, and unit.
-  const prevLookup = useMemo(() => {
-    const map = new Map();
-    for (const p of production) {
-      map.set(
-        comparisonKey(p),
-        p.value_normalized,
-      );
-    }
-    return map;
-  }, [production]);
-
-  const rows = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return production
-      .filter((p) => {
-        if (commodity !== "all" && p.commodity !== commodity) return false;
-        if (company !== "all" && p.company !== company) return false;
-        if (period !== "all" && p.time_period !== period) return false;
-        if (metric !== "all" && p.metric !== metric) return false;
-        return true;
-      })
-      .map((p) => {
-        const mine = mineById.get(p.mine_id);
-        const pq = getPrevPeriod(p.time_period);
-        const prevVal = pq
-          ? prevLookup.get(comparisonKey(p, pq))
-          : null;
-        const qoq =
-          prevVal != null && prevVal > 0 && p.value_normalized != null
-            ? ((p.value_normalized - prevVal) / prevVal) * 100
-            : null;
-        return {
-          ...p,
-          country: mine?.country || "",
-          mine_name: mine?.name || "",
-          qoq,
-          period_key: periodKey(p.time_period),
-        };
-      })
-      .filter((r) => {
-        if (!term) return true;
-        return (
-          r.company?.toLowerCase().includes(term) ||
-          r.operation?.toLowerCase().includes(term) ||
-          r.commodity?.toLowerCase().includes(term) ||
-          r.country?.toLowerCase().includes(term) ||
-          r.mine_name?.toLowerCase().includes(term)
-        );
-      });
-  }, [production, mineById, prevLookup, search, commodity, company, period, metric]);
-
-  const sorted = useMemo(() => {
-    let key = sort.startsWith("-") ? sort.slice(1) : sort;
-    // Sort periods chronologically via the computed key, not as raw strings —
-    // free-text period labels from filings would otherwise dominate the top.
-    if (key === "time_period") key = "period_key";
-    const dir = sort.startsWith("-") ? -1 : 1;
-    return [...rows].sort((a, b) => {
-      const va = a[key];
-      const vb = b[key];
-      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
-      return String(va ?? "").localeCompare(String(vb ?? "")) * dir;
+  useEffect(() => {
+    loadExplorer().then((index) => setRecords(readExplorer(index))).catch((error) => {
+      console.error("Production table unavailable", error);
+      setProblem("The full table could not load, so filters are off. Reload the page to try again.");
     });
-  }, [rows, sort]);
+  }, []);
 
-  const rendered = sorted.slice(0, MAX_RENDERED);
+  const options = useMemo(() => {
+    const values = (key) => [...new Set((records ?? []).map((r) => r[key]))].filter(Boolean);
+    return {
+      commodity: values("commodity").sort().map((c) => [c, commodityLabel(c)]),
+      company: values("company").sort((a, b) => a.localeCompare(b)).map((c) => [c, c]),
+      period: values("period").filter((p) => /^(Q\d|H\d|9M|FY) ?20(2[3-9]|3\d)$/.test(p)).sort(newestFirst).map((p) => [p, periodLabel(p)]),
+      metric: values("metric").map((m) => [m, METRICS[m] ?? m]),
+    };
+  }, [records]);
 
-  const selectCls =
-    "h-8 px-2 text-small border border-stroke rounded-md bg-white focus:outline-none focus:border-accent";
+  const matching = useMemo(() => (records ? filterRecords(records, filters) : null), [records, filters]);
+  const { sorted, sort, onSort } = useSort(matching ?? data.rows, { key: "period_key", dir: "desc" });
+  const shown = sorted.slice(0, MAX_ROWS);
+  const total = matching?.length ?? data.total;
+
+  // A row's quoted text and page are in its company's file.
+  const open = async (row) => {
+    if (row.source_url) return setEvidence(row);
+    try {
+      const full = (await loadCompanyRecords(row.slug)).find((r) => r.id === row.id);
+      if (full.source_excerpt) setEvidence(full);
+      else window.open(full.source_url, "_blank", "noopener");
+    } catch (error) {
+      console.error("Source details unavailable", error);
+      setProblem("The source details could not load. Try again in a moment.");
+    }
+  };
+
+  const download = async () => {
+    setBusy(true);
+    try {
+      const wanted = new Set(sorted.map((r) => r.id));
+      const files = await Promise.all([...new Set(sorted.map((r) => r.slug))].map(loadCompanyRecords));
+      downloadCsv("mining-production.csv", toCsv(files.flat().filter((r) => wanted.has(r.id))));
+    } catch (error) {
+      console.error("CSV unavailable", error);
+      setProblem("The CSV could not be prepared. Try again in a moment.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sortable = Boolean(records);
+  const base = Object.fromEntries(recordColumns(open).map((column) => [column.key, column]));
+  const source = (r) => {
+    if (r.source === 1) return <button type="button" className="dk-link cursor-pointer" aria-haspopup="dialog" onClick={() => open(r)}>Source</button>;
+    return r.source === 2 ? <span title="Worked out from other periods the company reports">Worked out</span> : <span className="text-ink_muted">Not linked</span>;
+  };
+  const columns = [
+    { key: "company", header: "Company", sortable, render: (r) => (r.slug ? <Link to={`/company/${r.slug}`}>{r.company}</Link> : r.company) },
+    { ...base.operation, sortable },
+    { ...base.commodity, sortable },
+    ...(filters.metric === "production" ? [] : [base.metric]),
+    { ...base.period, key: "period_key", sortable },
+    { ...base.value, sortable },
+    { key: "change", header: "On period before", align: "right", hideBelow: "md", sortable, render: (r) => <Change value={r.change} /> },
+    records ? { ...base.source, render: source } : base.source,
+  ];
+
+  const select = (key, label, all) => (
+    <select value={filters[key]} onChange={(event) => setFilters({ ...filters, [key]: event.target.value })} className={`${SELECT} max-w-[220px]`} aria-label={label} disabled={!records}>
+      <option value="">{all}</option>
+      {options[key].map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+    </select>
+  );
 
   return (
     <div className="dk-container page-main">
-      {evidenceRecord ? (
-        <EvidenceDialog record={evidenceRecord} onClose={() => setEvidenceRecord(null)} />
-      ) : null}
-      <SectionHeader as="h1"
+      {evidence && <EvidenceDialog record={evidence} onClose={() => setEvidence(null)} />}
+      <SectionHeader
+        as="h1"
         title="Production data"
-        subtitle={`${fmtInt(sorted.length)} records · quarterly and annual disclosures, normalized`}
-        right={
-          <DownloadCsvButton
-            count={sorted.length}
-            onClick={() =>
-              downloadCsv(
-                `mining-production${period !== "all" ? `-${period.replace(/\s+/g, "-")}` : ""}.csv`,
-                rowsToCsv(
-                  CSV_COLUMNS,
-                  sorted.map((r) => ({ ...r, qoq: r.qoq != null ? r.qoq.toFixed(1) : "" })),
-                ),
-              )
-            }
-          />
-        }
+        subtitle={`${fmtInt(data.total)} figures from the reports of ${data.companies} companies.`}
+        right={records && <DownloadCsvButton count={total} onClick={download} busy={busy} />}
       />
-
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search company, mine, commodity, country..."
-          className="h-8 px-3 text-small border border-stroke rounded-md bg-white min-w-[240px] flex-1 sm:flex-none sm:w-[300px] focus:outline-none focus:border-accent placeholder:text-ink_faint"
+          type="search"
+          value={filters.search}
+          disabled={!records}
+          onChange={(event) => setFilters({ ...filters, search: event.target.value })}
+          placeholder="Search company, mine, country"
+          aria-label="Search company, mine, country"
+          className="h-10 px-3 text-small border border-stroke bg-white w-full sm:w-[300px]"
         />
-        <select
-          value={commodity}
-          onChange={(e) => setCommodity(e.target.value)}
-          className={selectCls}
-          aria-label="Commodity"
-        >
-          <option value="all">All commodities</option>
-          {commodities.map((c) => (
-            <option key={c} value={c}>
-              {commodityLabel(c)}
-            </option>
-          ))}
-        </select>
-        <select value={metric} onChange={(e) => setMetric(e.target.value)} className={selectCls} aria-label="Metric">
-          <option value="production">Production</option>
-          <option value="sales">Sales</option>
-          <option value="guidance">Guidance</option>
-          <option value="grade">Grade</option>
-          <option value="all">All metrics</option>
-        </select>
-        <select value={company} onChange={(e) => setCompany(e.target.value)} className={selectCls} aria-label="Company">
-          <option value="all">All companies</option>
-          {companies.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select value={period} onChange={(e) => setPeriod(e.target.value)} className={selectCls} aria-label="Period">
-          <option value="all">All periods</option>
-          <optgroup label="Quarters">
-            {periods.quarters.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Half-years">
-            {periods.halves.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Full years">
-            {periods.fullYears.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </optgroup>
-        </select>
+        {select("commodity", "Commodity", "All commodities")}
+        {select("metric", "Measure", "All measures")}
+        {select("company", "Company", "All companies")}
+        {select("period", "Period", "All periods")}
       </div>
-
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <div className="min-w-[1240px]">
-            <div className="grid gap-3 px-4 grid-cols-[1.3fr_1.2fr_120px_120px_90px_120px_80px_80px_100px_70px] text-mini font-medium text-ink_muted min-h-9 py-2 items-center border-b border-stroke">
-              <SortHeader label="Company" sortKey="company" sort={sort} setSort={setSort} />
-              <SortHeader label="Operation" sortKey="operation" sort={sort} setSort={setSort} />
-              <SortHeader label="Commodity" sortKey="commodity" sort={sort} setSort={setSort} />
-              <span>Metric</span>
-              <SortHeader label="Period" sortKey="time_period" sort={sort} setSort={setSort} />
-              <SortHeader label="Value" sortKey="value_normalized" sort={sort} setSort={setSort} align="right" />
-              <span>Unit</span>
-              <SortHeader label="QoQ" sortKey="qoq" sort={sort} setSort={setSort} align="right" />
-              <span>Country</span>
-              <span>Source</span>
-            </div>
-            <div className="text-small [&>*:nth-child(even)]:bg-muted/30">
-              {rendered.map((r, i) => (
-                <div
-                  key={`${r.mine_id}-${r.operation}-${r.commodity}-${r.metric}-${r.time_period}-${i}`}
-                  className="grid gap-3 px-4 grid-cols-[1.3fr_1.2fr_120px_120px_90px_120px_80px_80px_100px_70px] min-h-10 py-2 items-center border-b border-stroke_soft last:border-b-0"
-                >
-                  <span className="truncate">
-                    <Link to={`/company/${slugify(r.company)}`}>{r.company}</Link>
-                  </span>
-                  <span className="truncate text-ink_muted">{r.operation || "--"}</span>
-                  <span className="flex items-center gap-1.5 truncate">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: COMMODITY_COLORS[r.commodity] || "#6b7280" }}
-                    />
-                    <span className="truncate">{r.commodity?.replace(/_/g, " ")}</span>
-                  </span>
-                  <span className="text-ink_muted">{r.metric}</span>
-                  <span className="tabular-nums truncate" title={r.time_period}>
-                    {r.time_period}
-                  </span>
-                  <span className="text-right tabular-nums font-medium whitespace-nowrap">{fmtValue(r.value_normalized ?? r.value)}</span>
-                  <span className="text-ink_muted whitespace-nowrap" title={r.unit_normalized || r.unit}>
-                    {r.unit_normalized || r.unit}
-                  </span>
-                  <span
-                    className={`text-right tabular-nums ${r.qoq == null ? "text-ink_faint" : r.qoq >= 0 ? "text-buy" : "text-sell"}`}
-                  >
-                    {r.qoq == null ? "--" : `${r.qoq >= 0 ? "+" : ""}${r.qoq.toFixed(1)}%`}
-                  </span>
-                  <span className="truncate text-ink_muted">{r.country || "--"}</span>
-                  <span>
-                    <EvidenceLink record={r} onOpen={setEvidenceRecord} />
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Card>
-      {sorted.length > MAX_RENDERED && (
-        <p className="page-note">
-          Showing the first {fmtInt(MAX_RENDERED)} of {fmtInt(sorted.length)} rows — narrow with search or filters, or
-          download the full CSV.
-        </p>
-      )}
+      {problem && <p role="alert" className="page-note mb-4">{problem}</p>}
+      <DataTable rows={shown} rowKey={(r) => r.id} columns={columns} sort={sort} onSort={onSort} empty="No figure matches these filters." />
+      <p className="page-note">
+        {records
+          ? total > shown.length ? `The first ${fmtInt(shown.length)} of ${fmtInt(total)} figures. Narrow them with the filters, or download all as CSV.` : `${fmtInt(total)} figures.`
+          : `The newest ${fmtInt(shown.length)} of ${fmtInt(data.total)} figures.`}
+      </p>
     </div>
   );
 }

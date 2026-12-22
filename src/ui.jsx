@@ -1,80 +1,20 @@
 // Reusable primitives shared by all pages. Type follows the scale in tailwind.config.js.
-import React, { useEffect, useId, useRef } from "react";
-import { SectionHeading, Stat, StatGrid as KitStatGrid } from "./kit";
-import { Tag as DkTag } from "./kit";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { DataTable, SectionHeading, Stat, StatGrid as KitStatGrid } from "./kit";
+import { COMMODITY_COLORS } from "./constants";
 import { navigate, withBase } from "./router";
-
-export const TABLE_HEADER_CLS = "text-mini font-medium text-ink_muted";
-export const TABLE_ZEBRA_CLS = "[&>*:nth-child(even)]:bg-muted/30";
-
-// Sort state is a column key, prefixed with "-" for descending. Right-aligned
-// (numeric) columns sort descending on first click; text columns ascending.
-export function SortHeader({ label, sortKey, sort, setSort, align = "left" }) {
-  const active = sort === sortKey || sort === `-${sortKey}`;
-  const desc = sort === `-${sortKey}`;
-  const justify = align === "right" ? "justify-end" : align === "center" ? "justify-center" : "justify-start";
-  const onClick = () => {
-    if (!active) setSort(align === "right" ? `-${sortKey}` : sortKey);
-    else setSort(desc ? sortKey : `-${sortKey}`);
-  };
-  return (
-    <button
-      onClick={onClick}
-      className={`inline-flex items-center gap-1 cursor-pointer hover:text-ink tabular-nums text-${align} ${justify} ${active ? "text-ink" : ""}`}
-    >
-      <span>{label}</span>
-      {active ? (
-        <svg
-          width="10"
-          height="10"
-          viewBox="0 0 10 10"
-          className={`text-ink shrink-0 ${desc ? "" : "rotate-180"}`}
-          aria-hidden="true"
-        >
-          <path d="M2 4 L5 7 L8 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      ) : (
-        <svg width="8" height="10" viewBox="0 0 8 10" className="text-ink_faint shrink-0" aria-hidden="true">
-          <path d="M2 4 L4 2 L6 4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-          <path d="M2 6 L4 8 L6 6" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-      )}
-    </button>
-  );
-}
 
 export function fmtInt(n) {
   if (n == null) return "--";
   return Number(n).toLocaleString("en-US");
 }
 
-export function fmtCompact(n) {
-  if (n == null) return "--";
-  return Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
-}
-
 // Production values arrive normalized to kt (or koz for precious metals).
 // Sub-1 values are real (e.g. 0.4 kt of molybdenum), so keep precision there.
 export function fmtValue(v) {
   if (v == null) return "--";
-  if (typeof v === "string") return v.replace(/(\d)\s*[-–—]\s*(?=\d)/g, "$1–");
-  if (Math.abs(v) >= 1000) return v.toLocaleString("en-US", { maximumFractionDigits: 1 });
-  if (Math.abs(v) >= 1) return v.toFixed(1);
-  return v.toFixed(3);
-}
-
-export function Pill({ tone = "neutral", children }) {
-  const map = {
-    neutral: "grey",
-    blue: "blue",
-    violet: "purple",
-    amber: "orange",
-    green: "green",
-    red: "red",
-    yellow: "yellow",
-    teal: "teal",
-  };
-  return <DkTag tone={map[tone] || "grey"}>{children}</DkTag>;
+  if (typeof v === "string") return v.replace(/(\d)\s*[-\u2013\u2014]\s*(?=\d)/g, "$1 to ");
+  return v.toLocaleString("en-US", { maximumFractionDigits: Math.abs(v) >= 1 ? 1 : 3 });
 }
 
 export function Link({ to, href, className = "", children, onClick, ...rest }) {
@@ -119,34 +59,13 @@ export function SectionHeader({ title, subtitle, date, right, className = "", as
   return <div className={className || undefined}><SectionHeading title={title} description={subtitle} date={date} right={right} as={Heading} /></div>;
 }
 
-export function PropertyLabel({ children, className = "" }) {
-  return <div className={`text-mini text-ink_muted ${className}`}>{children}</div>;
-}
-
 // Headline figures in the shared kit's grey row.
 export function StatGrid({ items }) {
   return <KitStatGrid>{items.map((it) => <Stat key={it.label} label={it.label} value={it.value} sub={it.sub} />)}</KitStatGrid>;
 }
 
-// slugify lives in constants.js (plain JS) so scripts/prerender.mjs can share it.
-export { slugify } from "./constants";
-
-// ── CSV export ───────────────────────────────────────────────────────────────
-// The dataset is open, so table views offer a download of exactly what's shown.
-function csvCell(value) {
-  if (value == null) return "";
-  const s = String(value);
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-export function rowsToCsv(columns, rows) {
-  const header = columns.map(([, label]) => label).join(",");
-  const body = rows.map((r) => columns.map(([key]) => csvCell(r[key])).join(","));
-  return [header, ...body].join("\r\n");
-}
-
 export function downloadCsv(filename, csv) {
-  const blob = new Blob([`﻿${csv}`], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob([`\ufeff${csv}`], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -157,9 +76,9 @@ export function downloadCsv(filename, csv) {
   URL.revokeObjectURL(url);
 }
 
-export function DownloadCsvButton({ onClick, count }) {
+export function DownloadCsvButton({ onClick, count, busy }) {
   return (
-    <button type="button" onClick={onClick} className="dk-btn">
+    <button type="button" onClick={onClick} disabled={busy} className="dk-btn">
       <svg
         width="13"
         height="13"
@@ -171,50 +90,30 @@ export function DownloadCsvButton({ onClick, count }) {
       >
         <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span>Download CSV{count != null ? ` · ${fmtInt(count)}` : ""}</span>
+      <span>{busy ? "Preparing CSV" : `Download CSV${count != null ? ` (${fmtInt(count)} rows)` : ""}`}</span>
     </button>
   );
 }
 
+// A figure's source: its details when we hold the quoted text, else the report itself, else how it was worked out.
 export function EvidenceLink({ record, onOpen, children = "Source", ariaLabel, className = "" }) {
-  const verification = record.verification;
-  const href = record.source_url;
-
-  if (verification && onOpen) {
+  const how = record.derived_from ?? record.explanation;
+  if (onOpen && record.source_url && record.source_excerpt) {
     return (
-      <button
-        type="button"
-        className={`dk-link cursor-pointer ${className}`}
-        onClick={() => onOpen(record)}
-        aria-label={ariaLabel}
-        aria-haspopup="dialog"
-      >
+      <button type="button" className={`dk-link cursor-pointer ${className}`} onClick={() => onOpen(record)} aria-label={ariaLabel} aria-haspopup="dialog">
         {children}
       </button>
     );
   }
-
-  // A quarter computed from reported periods has no document; show how it was computed instead of a link.
-  if (!href && record.derived_from) {
+  if (record.source_url) {
     return (
-      <span className={className} title={`Derived: ${record.derived_from}`}>
-        {children === "Source" ? "Derived" : children}
-      </span>
+      <a href={record.source_url} target="_blank" rel="noopener noreferrer" className={`dk-link ${className}`} aria-label={ariaLabel} title={how}>
+        {children}
+      </a>
     );
   }
-  if (!href) return <span className="text-ink_faint">--</span>;
-
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`dk-link ${className}`}
-      aria-label={ariaLabel || "Source (opens in new tab)"}
-    >
-      {children}
-    </a>
-  );
+  if (how) return <span className={className} title={`Worked out: ${how}`}>{children === "Source" ? "Worked out" : children}</span>;
+  return children === "Source" ? <span className="text-ink_muted">Not linked</span> : children;
 }
 
 function EvidenceField({ label, children, prominent = false, className = "" }) {
@@ -227,15 +126,15 @@ function EvidenceField({ label, children, prominent = false, className = "" }) {
   );
 }
 
-function evidenceLocation(verification) {
-  const isSpreadsheet = /\.xlsx?(?:$|[?#])/i.test(verification?.documentName || verification?.sourceUrl || "");
+function evidenceLocation(record) {
+  const isSpreadsheet = /\.xlsx?(?:$|[?#])/i.test(record.source_document_name || record.source_url);
   return [
-    verification?.page != null ? { label: "Page", value: verification.page } : null,
-    verification?.section ? { label: isSpreadsheet ? "Worksheet" : "Section", value: verification.section } : null,
-    verification?.table ? { label: "Table", value: verification.table } : null,
-    verification?.row ? { label: "Row", value: verification.row } : null,
-    verification?.column ? { label: "Column", value: verification.column } : null,
-  ].filter(Boolean);
+    { label: "Page", value: String(record.source_page ?? "").replace(/^p\.? ?/, "") },
+    { label: isSpreadsheet ? "Worksheet" : "Section", value: record.source_section },
+    { label: "Table", value: record.source_table },
+    { label: "Row", value: record.source_row },
+    { label: "Column", value: record.source_column },
+  ].filter(({ value }) => value);
 }
 
 function spreadsheetExcerpt(excerpt) {
@@ -296,13 +195,10 @@ export function EvidenceDialog({ record, onClose }) {
     };
   }, []);
 
-  if (!record?.verification) return null;
-
-  const verification = record.verification;
-  const href = verification.sourceUrl;
+  const href = record.source_url;
   const sourceAction = /\.pdf(?:$|[?#])/i.test(href || "") ? "Open source PDF" : "Open source file";
-  const reportedValue = [verification.reportedValue, verification.reportedUnit].filter(Boolean).join(" ");
-  const location = evidenceLocation(verification);
+  const reportedValue = [record.reported_value, record.reported_unit].filter(Boolean).join(" ");
+  const location = evidenceLocation(record);
   const close = () => dialogRef.current?.close();
 
   return (
@@ -321,7 +217,7 @@ export function EvidenceDialog({ record, onClose }) {
           <div>
             <h2 id={titleId} className="text-large font-semibold mb-0">Source details</h2>
             <p id={descriptionId} className="text-mini text-ink_muted mt-0.5">
-              {record.company} · {record.operation || "Company total"} · {record.time_period}
+              {[record.company, record.operation || "Company total", record.period].filter(Boolean).join(", ")}
             </p>
           </div>
           <button type="button" onClick={close} className="text-ink_muted hover:text-ink hover:bg-hover p-2 -mr-2 rounded" aria-label="Close source details">
@@ -334,9 +230,13 @@ export function EvidenceDialog({ record, onClose }) {
         <div className="p-5 space-y-6">
           <section aria-label="Reported data">
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-              <EvidenceField label="Reported value" prominent>{reportedValue}</EvidenceField>
-              <EvidenceField label="Reported period">{verification.reportedPeriod}</EvidenceField>
-              <EvidenceField label="Document" className="sm:col-span-2">{verification.documentName}</EvidenceField>
+              {reportedValue
+                ? <EvidenceField label="Reported value" prominent>{reportedValue}</EvidenceField>
+                : <EvidenceField label="Figure shown" prominent>{fmtValue(record.value)} {record.unit}</EvidenceField>}
+              <EvidenceField label="Reported period">{record.reported_period}</EvidenceField>
+              <EvidenceField label="How it was worked out" className="sm:col-span-2">{record.explanation}</EvidenceField>
+              <EvidenceField label="Note" className="sm:col-span-2">{record.note}</EvidenceField>
+              <EvidenceField label="Document" className="sm:col-span-2">{record.source_document_name}</EvidenceField>
             </dl>
           </section>
 
@@ -350,8 +250,8 @@ export function EvidenceDialog({ record, onClose }) {
 
           <section aria-labelledby={`${titleId}-excerpt`}>
             <h3 id={`${titleId}-excerpt`} className="text-regular font-semibold text-ink mb-0">Source excerpt</h3>
-            <p className="mt-0.5 text-mini text-ink_muted">Exact text or cells used to verify the reported value.</p>
-            <EvidenceExcerpt excerpt={verification.excerpt} />
+            <p className="mt-0.5 text-mini text-ink_muted">The text or cells the figure was read from.</p>
+            <EvidenceExcerpt excerpt={record.source_excerpt} />
           </section>
         </div>
 
@@ -365,68 +265,59 @@ export function EvidenceDialog({ record, onClose }) {
   );
 }
 
-// SPA row link: real <a href> (cmd/ctrl-click works) that routes client-side
-// on plain clicks. Used for primary cells inside kit DataTables.
-export function RowLinkNav({ to, children }) {
-  return (
-    <a
-      href={withBase(to)}
-      className="no-underline"
-      style={{ color: "var(--dk-ink)" }}
-      onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        e.preventDefault();
-        navigate(to);
-      }}
-    >
-      {children}
-    </a>
-  );
+// Figures by period: one row per period, newest first, one column per series, each value opening its source.
+export function SeriesTable({ periods, series, name, onOpen }) {
+  const columns = [
+    { key: "period", header: "Period", render: (row) => <span className="whitespace-nowrap">{periodLabel(row.period)}</span> },
+    ...series.map((s, i) => ({
+      key: `s${i}`,
+      header: `${s.label} (${s.unit})`,
+      align: "right",
+      render: ({ period, at }) => {
+        const figure = s.values[at];
+        if (!figure) return <span className="text-ink_muted" title="Not reported">--</span>;
+        return (
+          <EvidenceLink record={{ operation: name, period, unit: s.unit, ...figure }} onOpen={onOpen} ariaLabel={`${fmtValue(figure.value)} ${s.unit}, ${s.label}, ${periodLabel(period)}: source`}>
+            {fmtValue(figure.value)}
+          </EvidenceLink>
+        );
+      },
+    })),
+  ];
+  return <DataTable columns={columns} rows={periods.map((period, at) => ({ period, at }))} rowKey={(row) => row.period} />;
 }
 
-// Quarterly series pivot table (quarters newest-first x commodities). The
-// SPA twin of the crawler-visible table the prerenderer emits.
-export function QuarterlySeriesTable({ pivot, labelFor, colorFor, renderValue }) {
-  if (!pivot.quarters.length) return null;
-  return (
-    <div className="overflow-x-auto">
-      <div
-        className="min-w-[520px]"
-        style={renderValue ? { minWidth: 110 + pivot.commodities.length * 170 } : undefined}
-      >
-        <div
-          className="grid gap-3 px-4 text-mini font-medium text-ink_muted min-h-9 py-2 items-end border-b border-stroke"
-          style={{ gridTemplateColumns: `110px repeat(${pivot.commodities.length}, 1fr)` }}
-        >
-          <span>Quarter</span>
-          {pivot.commodities.map((c) => (
-            <span key={c} className="text-right leading-tight">
-              <span className="inline-block w-1.5 h-1.5 mr-1.5 align-middle rounded-full" style={{ backgroundColor: colorFor(c) }} />
-              {labelFor(c)} ({pivot.unit[c]})
-            </span>
-          ))}
-        </div>
-        <div className="text-small [&>*:nth-child(even)]:bg-muted/30">
-          {pivot.quarters.map((q) => (
-            <div
-              key={q}
-              className="grid gap-3 px-4 h-10 items-center border-b border-stroke_soft last:border-b-0"
-              style={{ gridTemplateColumns: `110px repeat(${pivot.commodities.length}, 1fr)` }}
-            >
-              <span className="tabular-nums">{q}</span>
-              {pivot.commodities.map((c) => {
-                const value = pivot.get(c, q);
-                const formattedValue = value != null ? fmtValue(value) : "--";
-                return (
-                  <span key={c} className="flex items-center justify-end text-right tabular-nums">
-                    {value != null && renderValue ? renderValue(c, q, formattedValue) : formattedValue}
-                  </span>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+export const periodLabel = (period) => period?.replace(/^FY ?/, "");
+
+export function Dot({ commodity }) {
+  return <span className="inline-block w-2 h-2 rounded-full mr-2 align-middle" style={{ backgroundColor: COMMODITY_COLORS[commodity] || "#6b7280" }} aria-hidden="true" />;
+}
+
+export function CompanyLink({ company }) {
+  return company.slug ? <Link to={`/company/${company.slug}`}>{company.name}</Link> : company.name;
+}
+
+export function Change({ value }) {
+  if (value === null || value === undefined) return <span className="text-ink_muted">--</span>;
+  const rounded = Math.round(value * 10) / 10;
+  return `${rounded > 0 ? "+" : ""}${rounded.toFixed(1)}%`;
+}
+
+// Sorts a table by its headers. `sort` is { key, dir }; text sorts A to Z first, numbers largest first.
+export function useSort(rows, initial) {
+  const [sort, setSort] = useState(initial);
+  const sorted = useMemo(() => {
+    const direction = sort.dir === "asc" ? 1 : -1;
+    return [...rows].sort((a, b) => {
+      const [left, right] = [a[sort.key] ?? null, b[sort.key] ?? null];
+      if (left === null || right === null) return (left === null) - (right === null);
+      return direction * (typeof left === "number" && typeof right === "number" ? left - right : String(left).localeCompare(String(right)));
+    });
+  }, [rows, sort]);
+  const onSort = (key) =>
+    setSort((current) => {
+      if (current.key === key) return { key, dir: current.dir === "asc" ? "desc" : "asc" };
+      return { key, dir: rows.some((row) => typeof row[key] === "number") ? "desc" : "asc" };
+    });
+  return { sorted, sort, onSort };
 }
