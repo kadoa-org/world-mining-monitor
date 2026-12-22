@@ -1,5 +1,5 @@
 /**
- * Convert JSON data files to a SQLite database for the viz.
+ * Build public/data/mining.db from the JSON files the pipeline exports into public/data.
  * Run: bun scripts/build-db.js
  */
 import initSqlJs from "sql.js";
@@ -24,7 +24,11 @@ async function build() {
       lng REAL,
       country TEXT,
       region TEXT,
-      commodities TEXT
+      commodities TEXT,
+      kind TEXT,
+      part_of TEXT,
+      owners TEXT,
+      former_ids TEXT
     )
   `);
 
@@ -63,6 +67,23 @@ async function build() {
     )
   `);
 
+  // One figure per mine, commodity and period for the whole mine, and one full-year figure per company and commodity:
+  // the rankings read these, never the reported rows above.
+  const resolved = (name, key, extra) => db.run(`
+    CREATE TABLE ${name} (
+      ${key} TEXT, commodity TEXT, period TEXT, value REAL, unit TEXT, ${extra}, explanation TEXT,
+      source_url TEXT, source_document_name TEXT, source_page INTEGER, source_quote TEXT,
+      PRIMARY KEY (${key}, commodity, period)
+    )
+  `);
+  resolved("mine_output", "mine_id", "company TEXT, method TEXT, counts TEXT, comparable REAL, note TEXT");
+  resolved("company_output", "company", "basis TEXT");
+  db.run("CREATE TABLE world_production (commodity TEXT PRIMARY KEY, year INTEGER, value REAL, unit TEXT, source_url TEXT, note TEXT)");
+  db.run("CREATE TABLE undisclosed_mines (mine TEXT, mine_id TEXT, operator TEXT, country TEXT, commodity TEXT, reason TEXT, group_total TEXT)");
+  // When the data last changed. The sitemap's dates come from here, not from the day the site is built.
+  db.run("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)");
+  db.run("INSERT INTO meta VALUES ('updated', ?)", [new Date().toISOString().slice(0, 10)]);
+
   // Create indexes
   db.run("CREATE INDEX idx_production_mine ON production(mine_id)");
   db.run("CREATE INDEX idx_production_company ON production(company)");
@@ -72,13 +93,24 @@ async function build() {
 
   // Load mines
   const mines = JSON.parse(readFileSync(join(root, "public/data/mines.json"), "utf-8"));
-  const mineStmt = db.prepare(
-    "INSERT INTO mines (id, name, company, lat, lng, country, region, commodities) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-  );
-  for (const m of mines) {
-    mineStmt.run([m.id, m.name, m.company, m.lat, m.lng, m.country, m.region, JSON.stringify(m.commodities || [])]);
-  }
-  mineStmt.free();
+  const insertAll = (table, rows) => {
+    const columns = db.exec(`SELECT name FROM pragma_table_info('${table}')`)[0].values.map(([name]) => name);
+    const stmt = db.prepare(`INSERT INTO ${table} (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`);
+    for (const row of rows) {
+      stmt.run(columns.map((column) => {
+        const value = row[column] ?? null;
+        return value !== null && typeof value === "object" ? JSON.stringify(value) : value;
+      }));
+    }
+    stmt.free();
+    return rows.length;
+  };
+  insertAll("mines", mines);
+  const read = (name) => JSON.parse(readFileSync(join(root, "public/data", name), "utf-8"));
+  const outputs = insertAll("mine_output", read("mine-output.json"));
+  insertAll("company_output", read("company-output.json"));
+  insertAll("world_production", read("world-production.json"));
+  insertAll("undisclosed_mines", read("undisclosed-mines.json"));
 
   // Load production
   const production = JSON.parse(readFileSync(join(root, "public/data/production.json"), "utf-8"));
@@ -146,7 +178,7 @@ async function build() {
   writeFileSync(outPath, buffer);
 
   console.log(
-    `Built mining.db: ${mines.length} mines, ${production.length} production records, ${storedVerifiableRows} verifiable records`,
+    `Built mining.db: ${mines.length} mines, ${production.length} production records, ${outputs} mine output figures, ${storedVerifiableRows} verifiable records`,
   );
   console.log(`Size: ${(buffer.length / 1024).toFixed(0)} KB (vs ${(readFileSync(join(root, "public/data/production.json")).length / 1024).toFixed(0)} KB JSON)`);
 
