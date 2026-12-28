@@ -182,3 +182,31 @@ html, body {
     width: 100%;
   }
 }
+
+/* Insight pages: charts (InsightCharts.jsx) and the notes at the end. */
+.insight-chart { position: relative; }
+.insight-chart svg { display: block; font-variant-numeric: tabular-nums; touch-action: pan-y; }
+.insight-tip { position: absolute; top: 30px; padding: 8px 12px; background: #fff; border: 1px solid var(--dk-gov-border); font-size: 16px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.change-bars { list-style: none; margin: 0; padding: 0; }
+.change-bars__row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; }
+.change-bars__name { font-size: 16px; line-height: 1.2; }
+.change-bars__track { position: relative; height: 24px; margin: 0 52px; }
+.change-bars__bar { position: absolute; top: 0; bottom: 0; }
+.change-bars__zero { position: absolute; top: -8px; bottom: -8px; border-left: 1px solid var(--dk-ink); }
+.change-bars__value { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 7px; font-size: 16px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar-group + .bar-group { margin-top: 28px; }
+.bar-group__name { font-size: 16px; line-height: 1.3; font-weight: 700; margin: 0 0 8px; }
+.bar-group__row { display: grid; grid-template-columns: var(--bar-label, 90px) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 36px; }
+.bar-group__label { white-space: nowrap; font-size: 16px; font-weight: 700; }
+.bar-group__track { display: flex; align-items: center; margin-right: var(--bar-value, 110px); }
+.bar-group__bar { flex: none; height: 26px; }
+.bar-group__value { padding-left: 8px; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.insight-period { display: none; }
+.insight-notes { max-width: var(--dk-text-column, 720px); }
+.insight-notes ul { margin: 0; padding-left: 20px; list-style: disc; }
+.insight-notes li { margin: 0 0 10px; line-height: 1.5; }
+@media (max-width: 640px) {
+  .insight-period { display: block; color: var(--dk-gov-secondary); }
+  .change-bars__row { grid-template-columns: 92px minmax(0, 1fr); gap: 6px; }
+  .bar-group__row { grid-template-columns: var(--bar-label, 82px) minmax(0, 1fr); gap: 8px; }
+}

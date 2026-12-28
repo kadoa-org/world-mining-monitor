@@ -1,6 +1,10 @@
 import React from "react";
-import { GitHubButton, LiveBadge, NavBar, SiteHeader } from "./kit";
+import { DIAMOND_PATH } from "./diamonds";
+import { GitHubButton, LiveBadge, NavBar, PhaseBanner, SiteHeader } from "./kit";
 import { Link } from "./ui";
+
+// The newest insight, announced under the navigation on every other page.
+const ANNOUNCED = { path: DIAMOND_PATH, text: "Natural diamond output is at its lowest since at least 2004" };
 
 const TABS = [
   { to: "/", label: "Overview", match: "overview" },
@@ -40,6 +44,7 @@ export default function Masthead({ route }) {
         LinkComponent={Link}
         items={TABS.map((t) => ({ href: t.to, label: t.label, end: t.match === "about", active: activeTab === t.match }))}
       />
+      {route.path !== ANNOUNCED.path && <PhaseBanner label="Insight:" href={ANNOUNCED.path} LinkComponent={Link}>{ANNOUNCED.text}</PhaseBanner>}
     </>
   );
 }

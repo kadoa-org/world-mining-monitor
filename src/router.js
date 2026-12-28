@@ -6,6 +6,8 @@ import { applyMetadata, loadPage } from "./pages";
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 const SECTIONS = new Set(["production", "companies", "commodities", "mines", "about"]);
 const DETAILS = new Set(["company", "commodity", "mine"]);
+// Insight pages by slug.
+const INSIGHTS = { "natural-diamond-output": "diamondInsight" };
 
 export function withBase(path) {
   if (!BASE_PATH || !path.startsWith("/") || path.startsWith("//")) return path;
@@ -26,6 +28,7 @@ export function parseRoute(pathname, search = "") {
   if (!section) return { name: "overview", path, query };
   if (!slug && SECTIONS.has(section)) return { name: section, path, query };
   if (slug && !rest.length && DETAILS.has(section)) return { name: section, path, query };
+  if (section === "insights" && !rest.length && Object.hasOwn(INSIGHTS, slug ?? "")) return { name: INSIGHTS[slug], path, query };
   if (!slug && /^largest-[a-z0-9-]+-mines$/.test(section)) return { name: "largestMines", path, query };
   return { name: "notFound", path, query };
 }

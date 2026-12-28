@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { buildDataset, buildPages, explorerIndex, recordsFile } from "../src/pageData.js";
+import { diamondPage } from "../src/diamonds.js";
 import { pageFile } from "../src/pages.js";
 import { loadTables } from "./load-tables.mjs";
 
@@ -41,6 +42,12 @@ export function renderHead(template, page) {
     html = set(html, new RegExp(`(<meta property="${property}" content=")[^"]*(")`), value);
   html = set(html, /(<link rel="canonical" href=")[^"]*(")/, head.url);
   // The dataset is described once, on the front page.
+  // A page with its own link preview; the rest share the site's.
+  if (page.image) {
+    for (const [attribute, name] of [["property", "og:image"], ["name", "twitter:image"]])
+      html = set(html, new RegExp(`(<meta ${attribute}="${name}" content=")[^"]*(")`), `${BASE}/${page.image.file}`);
+    html = set(html, /(<meta property="og:image:alt" content=")[^"]*(")/, page.image.alt);
+  }
   return page.path === "" ? html : html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
 }
 
@@ -90,7 +97,9 @@ function write(file, content) {
 
 async function prerender() {
   const data = buildDataset(await loadTables());
-  const pages = buildPages(data).map((page) => {
+  const readData = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", name), "utf8"));
+  const insights = [diamondPage(readData("diamond-output.json"), readData("diamond-exports.json"), readData("lab-grown-output.json"))];
+  const pages = [...buildPages(data), ...insights].map((page) => {
     const json = JSON.stringify({ ...headOf(page), data: page.data });
     return { ...page, json, hash: hash(JSON.stringify(page.data)), version: hash(json) };
   });

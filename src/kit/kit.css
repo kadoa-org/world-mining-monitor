@@ -130,6 +130,16 @@
 
 .dk-nav-end { margin-left: auto; }
 .dk-nav-toggle { display: none; }
+
+/* The newest insight, announced under the navigation: a tag, then one line that wraps and is never cut off. */
+.dk-phase { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--dk-rule); font: 400 16px/1.4 var(--dk-font); color: var(--dk-ink); }
+.dk-phase__tag { display: inline-block; margin-right: 10px; padding: 2px 8px; background: #d2e2f1; color: #0c2d4a; font-weight: 400; }
+.dk-phase__text a { color: var(--dk-link); }
+@media (max-width: 640px) {
+  .dk-phase { padding: 8px 0; font-size: 14px; line-height: 1.45; }
+  .dk-phase__tag { margin-right: 8px; padding: 0 6px; font-size: 13px; }
+  .dk-phase__label { display: none; }
+}
 /* Navigation on small screens: a blue underlined "Menu" toggle with a chevron, then the links as a
    vertical list with a left bar on the current page. */
 @media (max-width: 640px) {

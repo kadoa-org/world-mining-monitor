@@ -1,0 +1,11 @@
+{
+  "year": 2025,
+  "world": [
+    { "by": "Edahn Golan", "carats": 69.4, "source": "https://www.jckonline.com/editorial-article/lab-grown-jewelry-23-8-billion/", "note": "Gem-quality stones" },
+    { "by": "Ken Research", "carats": 42, "approximate": true, "source": "https://www.reuters.com/world/china/chinas-lab-grown-diamond-makers-target-ai-chip-sectors-next-wave-growth-2026-10-26", "note": "Read off the bar in the Reuters chart of 26 December 2026, which prints no number for the world" },
+    { "by": "Paul Zimnisky", "carats": 30, "approximate": true, "source": "https://www.paulzimnisky.com/state-of-the-diamond-market-past-issue-index", "note": "Forecast from March 2025 ('almost 30 million'), stones for jewellery only" }
+  ],
+  "china": [
+    { "by": "Ken Research", "carats": 28, "source": "https://www.reuters.com/world/china/chinas-lab-grown-diamond-makers-target-ai-chip-sectors-next-wave-growth-2026-10-26" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "sources": {
+    "annual": "https://gjepc.org/emailer_gjepc/8-9-2025/GJEPC-59th-Annual-Report-2024-25.pdf",
+    "march2026": "https://gjepc.org/admin/StatisticsExport/1423119220_Gem_and_Jewellery_Exports-Imports--Master_Report_for_the_Month_of_March_2026.pdf",
+    "november2025": "https://gjepc.org/admin/StatisticsExport/912794584_Gem_and_Jewellery_Exports-Imports--Master_Report_for_the_Month_of_November_2025.pdf",
+    "november2026": "https://gjepc.org/admin/StatisticsExport/379888866_Gem_and_Jewellery_Exports-Imports_--Master_Report_for_the_Month_of_November_2026_exp.pdf"
+  },
+  "years": [
+    { "year": "2015-16", "natural": 20670, "labGrown": 63.5 },
+    { "year": "2016-17", "natural": 22780, "labGrown": 130.72 },
+    { "year": "2017-18", "natural": 23720, "labGrown": 216.07 },
+    { "year": "2018-19", "natural": 23820, "labGrown": 224.55 },
+    { "year": "2019-20", "natural": 18660, "labGrown": 421.09 },
+    { "year": "2020-21", "natural": 16290, "labGrown": 636.44 },
+    { "year": "2021-22", "natural": 24430, "labGrown": 1314.02 },
+    { "year": "2022-23", "natural": 22050, "labGrown": 1680.29 },
+    { "year": "2023-24", "natural": 15970, "labGrown": 1402.44 },
+    { "year": "2024-25", "natural": 13292.43, "labGrown": 1266.68 },
+    { "year": "2025-26", "natural": 12159.83, "labGrown": 1133.0 }
+  ],
+  "carats": [
+    { "period": "April 2024 to March 2025", "natural": { "carats": 16.645, "value": 13292.43 }, "labGrown": { "carats": 14.433, "value": 1266.68 } },
+    { "period": "April 2025 to March 2026", "natural": { "carats": 16.004, "value": 12159.83 }, "labGrown": { "carats": 18.838, "value": 1133.0 } },
+    { "period": "April to November 2026", "natural": { "carats": 11.103, "value": 7684.52 }, "labGrown": { "carats": 14.316, "value": 950.89 } }
+  ],
+  "revision": { "period": "April to November 2025", "first": 12.778, "revised": 10.55 }
+}

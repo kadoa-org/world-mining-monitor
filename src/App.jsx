@@ -6,6 +6,7 @@ import CommoditiesPage from "./pages/CommoditiesPage";
 import CommodityPage from "./pages/CommodityPage";
 import CompaniesPage from "./pages/CompaniesPage";
 import CompanyPage from "./pages/CompanyPage";
+import DiamondInsightPage from "./pages/DiamondInsightPage";
 import LargestMinesPage from "./pages/LargestMinesPage";
 import MinePage from "./pages/MinePage";
 import MinesPage from "./pages/MinesPage";
@@ -25,6 +26,7 @@ const PAGES = {
   commodity: CommodityPage,
   company: CompanyPage,
   mine: MinePage,
+  diamondInsight: DiamondInsightPage,
   notFound: NotFoundPage,
 };
 
