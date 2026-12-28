@@ -49,8 +49,9 @@ export function diamondData(output, exports, labGrown) {
   };
 }
 
+/** Short enough for one line on a wide screen. "Over 20 years": the full decades the figures go back. */
 export const diamondTitle = (d) =>
-  d.isLowest ? `Natural diamond output is at its lowest since at least ${d.first}` : `Natural diamond output, ${d.first} to ${d.latest}`;
+  d.isLowest ? `Natural diamond output is at its lowest in over ${Math.floor((d.latest - d.first - 1) / 10) * 10} years` : `Natural diamond output, ${d.first} to ${d.latest}`;
 
 export function diamondPage(output, exports, labGrown) {
   const data = diamondData(output, exports, labGrown);

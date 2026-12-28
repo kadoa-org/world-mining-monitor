@@ -15,8 +15,8 @@
 .dk-change--flat { background: #e8f1f8; color: #0c2d4a; }
 .dk-change__arrow { font-size: 18px; line-height: 1; }
 .dk-change--bad .dk-change__arrow { color: var(--dk-gov-bad-arrow); }
-.dk-change--small { padding: 1px 5px 2px; font-size: 14px; line-height: 17px; gap: 2px; }
-.dk-change--small .dk-change__arrow { font-size: 14px; }
+.dk-change--small { padding: 1px 5px 2px; font-size: 16px; line-height: 19px; gap: 2px; }
+.dk-change--small .dk-change__arrow { font-size: 16px; }
 
 .dk-heading { margin: 0 0 15px; min-width: 0; }
 .dk-heading__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
@@ -45,7 +45,7 @@
 .dk-card > .dk-heading { margin: 0; }
 .dk-card__panel { background: #fff; border: 1px solid var(--dk-gov-border); padding: 24px 16px; }
 /* The source line sits 12px under the panel: the card gap less 18px (less 8px on a phone). */
-.dk-card__footer { margin-top: -18px; font-size: 14px; color: var(--dk-gov-secondary); }
+.dk-card__footer { margin-top: -18px; font-size: 16px; color: var(--dk-gov-secondary); }
 
 /* Tab geometry, so switching tabs never moves anything: an inactive tab is padded 20px each
    side and the active one 19px plus a 1px border, so both are the same width; the active tab grows only upward
@@ -70,6 +70,10 @@
   .dk-heading__title { font-size: 21px; }
   /* Phones: one figure per full-width row, label above, value and note on one line, so a name or a note never wraps
      inside a half-width cell and rows never leave gaps to line up with a neighbour. */
+  /* The link beside a title goes under its description. */
+  .dk-heading { display: flex; flex-direction: column; align-items: flex-start; }
+  .dk-heading__top { display: contents; }
+  .dk-heading__right { order: 1; margin-top: 8px; }
   .dk-figures__row { grid-template-columns: 1fr; }
   .dk-figures__item { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; grid-row: auto; padding: 15px; }
   .dk-figures__item + .dk-figures__item { border-left: 0; border-top: 1px solid var(--dk-gov-border); }

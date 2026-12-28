@@ -47,7 +47,7 @@
 .dk-table .dk-num { text-align: right; font-variant-numeric: tabular-nums; }
 .dk-table a { color: var(--dk-link); }
 .dk-th-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
-.dk-th-btn:focus-visible, .dk-table a:focus-visible { outline: 3px solid var(--dk-focus); outline-offset: 0; }
+.dk-th-btn:focus-visible { outline: 3px solid var(--dk-focus); outline-offset: 0; }
 .dk-empty { padding: 28px 12px; text-align: center; color: var(--dk-muted); font-size: var(--dk-fs-s); }
 .dk-pos { color: var(--dk-green); } .dk-neg { color: var(--dk-red); }
 
@@ -136,8 +136,8 @@
 .dk-phase__tag { display: inline-block; margin-right: 10px; padding: 2px 8px; background: #d2e2f1; color: #0c2d4a; font-weight: 400; }
 .dk-phase__text a { color: var(--dk-link); }
 @media (max-width: 640px) {
-  .dk-phase { padding: 8px 0; font-size: 14px; line-height: 1.45; }
-  .dk-phase__tag { margin-right: 8px; padding: 0 6px; font-size: 13px; }
+  .dk-phase { padding: 8px 0; }
+  .dk-phase__tag { margin-right: 8px; padding: 0 6px; }
   .dk-phase__label { display: none; }
 }
 /* Navigation on small screens: a blue underlined "Menu" toggle with a chevron, then the links as a
@@ -250,7 +250,7 @@
 @media (max-width: 640px) { .dk-lede { font-size: 21px; line-height: 25px; } }
 .dk-link { color: var(--dk-link); text-decoration: underline; text-underline-offset: 2px; }
 .dk-link:hover { text-decoration-thickness: 2px; }
-.dk-link:focus-visible { outline: 3px solid var(--dk-focus); outline-offset: 0; }
+.dk-link:focus-visible { outline: 3px solid transparent; background: var(--dk-focus); color: var(--dk-ink); box-shadow: 0 -2px var(--dk-focus), 0 4px var(--dk-ink); text-decoration: none; }
 
 /* Numeric evidence controls open a dialog, so they remain semantic buttons
    while looking like a link, with the yellow/black link focus state. */

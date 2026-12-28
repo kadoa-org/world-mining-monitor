@@ -42,9 +42,9 @@ function createClusterIcon(cluster) {
       background: rgba(255, 255, 255, 0.85);
       border: 1.5px solid #b1b4b6;
       color: #23252a;
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 700;
-      font-family: "Atkinson Hyperlegible", arial, sans-serif;
+      font-family: 'Atkinson Hyperlegible', arial, sans-serif;
       box-shadow: 0 1px 3px rgba(17,17,17,0.12);
     ">${count}</div>`,
     className: "custom-cluster-icon",

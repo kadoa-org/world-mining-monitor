@@ -18,7 +18,7 @@ test("prices per carat match the ones the export council prints", () => {
 });
 
 test("the title claims a record low only while the latest year is the lowest", () => {
-  expect(diamondTitle(data)).toBe("Natural diamond output is at its lowest since at least 2004");
+  expect(diamondTitle(data)).toBe("Natural diamond output is at its lowest in over 20 years");
   const recovered = { ...output, years: [...output.years, { ...output.years.at(-1), year: 2026, carats: 110 }] };
   expect(diamondTitle(diamondData(recovered, exports, labGrown))).toBe("Natural diamond output, 2004 to 2026");
 });

@@ -37,19 +37,19 @@ export default function OverviewPage({ data }) {
       <p className="page-lede">What the world's mines produce, by quarter and year, taken from the reports of their owners.</p>
 
       <KeyFigures
-        context={`Mines reported for both ${previous} and ${quarter}.`}
+        context={`Mines that produced less in ${quarter} than in ${previous}.`}
         items={headlines.map((b) => b.mines >= 5 && {
-          label: `${commodityLabel(b.commodity)} output`,
-          value: `${b.lower} of ${b.mines} mines lower`,
+          label: `${commodityLabel(b.commodity)} mines`,
+          value: `${b.lower} of ${b.mines}`,
           title: `${b.higher} higher, ${b.mines - b.lower - b.higher} unchanged`,
-          note: <><ChangeTag value={b.median} good="up" size="small" /> median mine</>,
+          note: <><ChangeTag value={b.median} good="up" size="small" /> median</>,
         })}
       />
 
       <div className="page-section">
         <SectionHeader
-          title={`Largest mine by commodity, ${periodLabel(year)}`}
-          subtitle="Output of the whole mine, whoever owns it. Select a commodity for the full ranking."
+          title="Largest mine by commodity"
+          subtitle={`Output of the whole mine, whoever owns it, in the latest full year (${periodLabel(year)}).`}
           right={<Link to="/commodities">All commodities</Link>}
         />
         <DataTable

@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { buildDataset, buildPages, explorerIndex, recordsFile } from "../src/pageData.js";
-import { diamondPage } from "../src/diamonds.js";
+import { insightPages } from "../src/insights.js";
 import { pageFile } from "../src/pages.js";
 import { loadTables } from "./load-tables.mjs";
 
@@ -98,7 +98,7 @@ function write(file, content) {
 async function prerender() {
   const data = buildDataset(await loadTables());
   const readData = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", name), "utf8"));
-  const insights = [diamondPage(readData("diamond-output.json"), readData("diamond-exports.json"), readData("lab-grown-output.json"))];
+  const insights = insightPages({ output: readData("diamond-output.json"), exports: readData("diamond-exports.json"), labGrown: readData("lab-grown-output.json") });
   const pages = [...buildPages(data), ...insights].map((page) => {
     const json = JSON.stringify({ ...headOf(page), data: page.data });
     return { ...page, json, hash: hash(JSON.stringify(page.data)), version: hash(json) };

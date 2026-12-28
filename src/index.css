@@ -73,11 +73,8 @@ html, body {
 
 ::selection { background: rgba(94, 106, 210, 0.15); }
 
-/* Focus ring matching Linear */
-*:focus-visible {
-  outline: 2px solid rgba(94, 106, 210, 0.35);
-  outline-offset: 1px;
-}
+/* Yellow focus, as in the shared kit. */
+*:focus-visible { outline: 3px solid var(--dk-focus, #ffdd00); outline-offset: 0; }
 
 /* ── Leaflet light theme ─────────────────────────────────────────────────── */
 .leaflet-container {
@@ -182,6 +179,12 @@ html, body {
     width: 100%;
   }
 }
+
+/* The insights index: the same cards as the other monitors. */
+.insight-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 20px; }
+.insight-card { background: #f3f2f1; padding: 20px 20px 4px; border-top: 4px solid #1d70b8; }
+.insight-card__title { font-size: 24px; font-weight: 700; line-height: 1.25; margin: 0 0 12px; }
+.insight-card__desc { margin: 0 0 16px; }
 
 /* Insight pages: charts (InsightCharts.jsx) and the notes at the end. */
 .insight-chart { position: relative; }

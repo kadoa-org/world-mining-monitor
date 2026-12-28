@@ -10,6 +10,7 @@ export default function NotFoundPage() {
         <li><Link to="/mines">All mines</Link></li>
         <li><Link to="/companies">All companies</Link></li>
         <li><Link to="/commodities">All commodities</Link></li>
+        <li><Link to="/insights">Insights</Link></li>
         <li><Link to="/">World Mining Monitor</Link></li>
       </ul>
     </div>

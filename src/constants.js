@@ -78,9 +78,13 @@ export const COMMODITY_DISPLAY = {
   pgm: "PGM",
 };
 
+/** On the page, in sentence case: "Iron ore". */
 export function commodityLabel(c) {
-  return COMMODITY_DISPLAY[c] || c.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+  return COMMODITY_DISPLAY[c] || c.replace(/_/g, " ").replace(/^\w/, (l) => l.toUpperCase());
 }
+
+/** In a page's <title>, where every word is capitalised: "Iron Ore". */
+export const commodityTitle = (c) => commodityLabel(c).replace(/\b\w/g, (l) => l.toUpperCase());
 
 /** In running text: "gold", "platinum group metals". */
 export function commodityName(c) {

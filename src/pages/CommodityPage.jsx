@@ -33,12 +33,12 @@ export default function CommodityPage({ data }) {
             note: `${fmtValue(mines[0].year.value)} ${mines[0].year.unit} in ${year}`,
           },
           breadth?.mines >= 5 && {
-            label: `Against ${previous}`,
-            value: `${breadth.lower} of ${breadth.mines} mines lower`,
+            label: "Mines producing less",
+            value: `${breadth.lower} of ${breadth.mines}`,
             title: `${breadth.higher} higher, ${breadth.mines - breadth.lower - breadth.higher} unchanged`,
-            note: <><ChangeTag value={breadth.median} good="up" size="small" /> median mine</>,
+            note: <><ChangeTag value={breadth.median} good="up" size="small" /> median</>,
           },
-          country && { label: "Top country in our data", value: country.name, note: `${Math.round(country.share)}% of output at the mines we have` },
+          country && { label: "Top country in our data", value: country.name, note: `${Math.round(country.share)}% of output` },
         ]}
       />
 

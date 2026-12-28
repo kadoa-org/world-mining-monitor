@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { applyMetadata, loadPage } from "./pages";
 
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
-const SECTIONS = new Set(["production", "companies", "commodities", "mines", "about"]);
+const SECTIONS = new Set(["production", "companies", "commodities", "mines", "insights", "about"]);
 const DETAILS = new Set(["company", "commodity", "mine"]);
 // Insight pages by slug.
 const INSIGHTS = { "natural-diamond-output": "diamondInsight" };

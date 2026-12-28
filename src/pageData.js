@@ -4,6 +4,7 @@
 import {
   canonicalCommodity,
   commodityLabel,
+  commodityTitle,
   commodityName,
   COMPANY_TICKERS,
   comparableQuarterlyPivot,
@@ -355,7 +356,7 @@ function commodityPage(data, commodity) {
   const leader = ranking[0];
   return {
     path: `/commodity/${slug}`,
-    title: title(`${label} Production by Company${leader ? `, ${year}` : ""}`),
+    title: title(`${commodityTitle(commodity)} Production by Company${leader ? `, ${year}` : ""}`),
     description: description(
       leader
         ? `${leader.company.name} produced the most ${name} in ${year} among ${ranking.length} companies we follow${mines.length ? `; ${data.mineById.get(mines[0].mine_id).name} is the largest mine` : ""}. From company reports.`
@@ -398,7 +399,7 @@ function companyPage(data, company) {
   return {
     path: `/company/${slug}`,
     title: title(
-      `${company} Production: ${byFigures.slice(0, 3).map(commodityLabel).join(", ")}`,
+      `${company} Production: ${byFigures.slice(0, 3).map(commodityTitle).join(", ")}`,
       `${company} Production by Quarter`,
       `${company} Production`,
     ),
@@ -454,7 +455,7 @@ function minePage(data, mine) {
   return {
     path: `/mine/${mine.id}`,
     title: title(
-      `${mine.name} Production: ${commodities.slice(0, 3).map(commodityLabel).join(", ")}`,
+      `${mine.name} Production: ${commodities.slice(0, 3).map(commodityTitle).join(", ")}`,
       `${mine.name} Production by Quarter`,
       `${mine.name} Production`,
     ),
