@@ -1,14 +1,30 @@
 import React, { useMemo, useState } from "react";
 import { COMMODITY_COLORS, commodityLabel, commodityName } from "../constants";
-import { ChangeTag, ChartCard, DataTable, FilterSelect, KeyFigures } from "../kit";
+import { ChartCard, DataTable, FilterSelect } from "../kit";
 import { groupBy } from "../groupBy";
 import MiningMap from "../MiningMapLoader";
-import { CompanyLink, Dot, fmtInt, fmtValue, Link, periodLabel, SectionHeader } from "../ui";
+import { fmtInt, fmtValue, Link, periodLabel, SectionHeader } from "../ui";
 
-const reportDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const UNITS = { koz: "Thousand ounces", kt: "Thousand tonnes" };
+/** A commodity: its largest mines last year, and how many mines produced less than a year earlier. */
+function CommodityCard({ card, quarter, previous }) {
+  const { breadth } = card;
+  return (
+    <li className="topic-card">
+      <h3 className="topic-card__title"><Link to={`/largest-${card.slug}-mines`}>{card.commodity === "pgm" ? "Platinum group metals" : commodityLabel(card.commodity)}</Link></h3>
+      <p className="topic-card__desc">{UNITS[card.unit] ?? card.unit}</p>
+      <ol className="topic-bars">
+        {card.mines.map((mine) => (
+          <li key={mine.id}><Link to={`/mine/${mine.id}`}>{mine.name}</Link><span>{fmtValue(mine.value)}</span><i aria-hidden="true" style={{ width: `${(mine.value / card.mines[0].value) * 100}%` }} /></li>
+        ))}
+      </ol>
+      {breadth && <p className="topic-card__foot">{breadth.lower} of {breadth.mines} mines produced less in {quarter} than in {previous}.</p>}
+    </li>
+  );
+}
 
 export default function OverviewPage({ data }) {
-  const { quarter, previous, year, headlines, map, rankings, reports } = data;
+  const { quarter, previous, year, map, cards, insights = [] } = data;
   const [commodity, setCommodity] = useState("");
   const [period, setPeriod] = useState(quarter);
 
@@ -29,47 +45,18 @@ export default function OverviewPage({ data }) {
     () => (commodity ? [...points].sort((a, b) => b.values[0].value - a.values[0].value).slice(0, 10) : []),
     [points, commodity],
   );
-  const ranked = rankings.find((r) => r.commodity === commodity);
+  const ranked = cards.find((r) => r.commodity === commodity);
 
   return (
     <div className="dk-container page-main">
       <h1 className="dk-h1">World Mining Monitor</h1>
       <p className="page-lede">What the world's mines produce, by quarter and year, taken from the reports of their owners.</p>
 
-      <KeyFigures
-        context={`Mines that produced less in ${quarter} than in ${previous}.`}
-        items={headlines.map((b) => b.mines >= 5 && {
-          label: `${commodityLabel(b.commodity)} mines`,
-          value: `${b.lower} of ${b.mines}`,
-          title: `${b.higher} higher, ${b.mines - b.lower - b.higher} unchanged`,
-          note: <><ChangeTag value={b.median} good="up" size="small" /> median</>,
-        })}
-      />
-
-      <div className="page-section">
-        <SectionHeader
-          title="Largest mine by commodity"
-          subtitle={`Output of the whole mine, whoever owns it, in the latest full year (${periodLabel(year)}).`}
-          right={<Link to="/commodities">All commodities</Link>}
-        />
-        <DataTable
-          rows={rankings}
-          rowKey={(row) => row.commodity}
-          columns={[
-            { key: "commodity", header: "Ranking", render: (row) => <><Dot commodity={row.commodity} /><Link to={`/largest-${row.slug}-mines`}>{commodityLabel(row.commodity)} mines</Link></> },
-            { key: "top", header: "Largest mine", render: (row) => <Link to={`/mine/${row.top.id}`}>{row.top.name}</Link> },
-            { key: "value", header: "Output", align: "right", hideBelow: "sm", render: (row) => `${fmtValue(row.value)} ${row.unit}` },
-            { key: "mines", header: "Mines ranked", align: "right", hideBelow: "sm" },
-            { key: "world", header: "Share of world covered", align: "right", hideBelow: "md", render: (row) => (row.world === null ? "Not known" : `${Math.round(row.world)}%`) },
-          ]}
-        />
-      </div>
-
-      <div className="page-section">
+      <div>
         <ChartCard
           id="map-title"
           title={`Production map, ${periodLabel(period)}`}
-          description={commodity ? `Circle size compares ${commodityName(commodity)} output.` : "Each circle is a mine or plant with a production figure. Choose a commodity to compare output."}
+          description={commodity ? `Circle size compares ${commodityName(commodity)} output.` : `${fmtInt(points.length)} mines and plants with a figure for this period. Choose a commodity to compare output.`}
           footer={<>Source: <Link to="/companies">each company's quarterly and annual reports</Link>.</>}
         >
           <div className="overview-map-controls flex flex-wrap gap-x-6">
@@ -99,22 +86,26 @@ export default function OverviewPage({ data }) {
         </div>
       )}
 
-      {reports.length > 0 && (
-        <div className="page-section">
-          <SectionHeader title="Latest reports read" right={<Link to="/production">All figures</Link>} />
-          <DataTable
-            rows={reports}
-            rowKey={(row) => row.url}
-            columns={[
-              { key: "company", header: "Company", render: (row) => <CompanyLink company={row.company} /> },
-              { key: "period", header: "Period", render: (row) => periodLabel(row.period) },
-              { key: "read", header: "Read on", hideBelow: "sm", render: (row) => reportDate.format(new Date(row.read)) },
-              { key: "url", header: "Report", render: (row) => <a href={row.url} target="_blank" rel="noopener noreferrer" className="dk-link">Open<span className="sr-only"> {row.document}</span></a> },
-            ]}
-          />
-        </div>
+      <section className="topic-section">
+        <h2><Link to="/commodities">Largest mines by commodity, {periodLabel(year)}</Link></h2>
+        <ul className="topic-cards">
+          {cards.map((card) => <CommodityCard key={card.commodity} card={card} quarter={quarter} previous={previous} />)}
+        </ul>
+      </section>
+
+      {insights.length > 0 && (
+        <section className="topic-section">
+          <h2><Link to="/insights">Latest insights</Link></h2>
+          <ul className="topic-cards">
+            {insights.map((insight) => (
+              <li key={insight.path} className="topic-card">
+                <h3 className="topic-card__title"><Link to={insight.path}>{insight.title}</Link></h3>
+                <p className="topic-card__desc">{insight.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-      <p className="page-note">{fmtInt(map.mines.length)} mines and plants on the map. <Link to="/about">How the figures are made</Link>.</p>
     </div>
   );
 }

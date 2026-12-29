@@ -1,7 +1,9 @@
 import React from "react";
-import { AboutPage as KitAboutPage } from "../kit";
+import { AboutPage as KitAboutPage, DataTable } from "../kit";
 import { methods } from "../methodology";
+import { CompanyLink, periodLabel, SectionHeader } from "../ui";
 
+const reportDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const REPO = "https://github.com/kadoa-org/world-mining-monitor";
 
 export default function AboutPage({ data }) {
@@ -31,6 +33,21 @@ export default function AboutPage({ data }) {
           </>
         }
       />
+      {data.reports?.length > 0 && (
+        <div className="page-section">
+          <SectionHeader title="Latest reports read" />
+          <DataTable
+            rows={data.reports}
+            rowKey={(row) => row.url}
+            columns={[
+              { key: "company", header: "Company", render: (row) => <CompanyLink company={row.company} /> },
+              { key: "period", header: "Period", render: (row) => periodLabel(row.period) },
+              { key: "read", header: "Read on", hideBelow: "sm", render: (row) => reportDate.format(new Date(row.read)) },
+              { key: "url", header: "Report", render: (row) => <a href={row.url} target="_blank" rel="noopener noreferrer" className="dk-link">Open<span className="sr-only"> {row.document}</span></a> },
+            ]}
+          />
+        </div>
+      )}
     </div>
   );
 }

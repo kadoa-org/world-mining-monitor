@@ -15,7 +15,11 @@ import { groupBy } from "./groupBy.js";
 import { hasEnded, isQuarter, latestCoveredQuarter, newestFirst, yearAgoQuarter } from "./periods.js";
 import { compareMines, COUNTED, latestYear, MIN_RANKED_MINES, productionBreadth, RANKED_COMMODITIES, rankMines } from "./rankings.js";
 
-const HEADLINE_COMMODITIES = ["copper", "gold", "silver", "zinc"];
+/** The front page has a card for each of these, with its largest mines. */
+const CARD_COMMODITIES = RANKED_COMMODITIES.slice(0, 9);
+const MINES_IN_CARD = 5;
+/** A change is stated for a commodity with at least this many mines to compare. */
+const MIN_COMPARED = 5;
 /** Reported rows in a page's HTML; the rest load on request. */
 const ROWS_IN_PAGE = 50;
 /** A commodity fewer companies than this produce has no comparison to offer. */
@@ -232,24 +236,19 @@ function overviewPage(data) {
       quarter: data.quarter,
       previous,
       year: data.year,
-      headlines: HEADLINE_COMMODITIES.map((commodity) => ({
-        commodity,
-        ...productionBreadth(compareMines(data.outputsByCommodity.get(commodity), data.mineById, commodity, data.quarter, previous)),
-      })),
       map: { periods: shown, mines: mineIds.map((id) => mapPoint(data.mineById.get(id))), points },
-      rankings: RANKED_COMMODITIES.map((commodity) => {
-        const { mines, comparable } = rankMines(data.outputsByCommodity.get(commodity), data.mineById, commodity, data.year);
+      cards: CARD_COMMODITIES.map((commodity) => {
+        const outputs = data.outputsByCommodity.get(commodity);
+        const { mines } = rankMines(outputs, data.mineById, commodity, data.year);
+        const breadth = productionBreadth(compareMines(outputs, data.mineById, commodity, data.quarter, previous));
         return {
           commodity,
           slug: slugify(commodity),
-          top: mineRef(data, mines[0].mine_id),
-          value: mines[0].value,
           unit: mines[0].unit,
-          mines: mines.length,
-          world: worldShare(data, commodity, comparable)?.percent ?? null,
+          mines: mines.slice(0, MINES_IN_CARD).map((o) => ({ ...mineRef(data, o.mine_id), value: o.value })),
+          breadth: breadth?.mines >= MIN_COMPARED ? breadth : null,
         };
       }),
-      reports: recentReports(data),
     },
   };
 }
@@ -561,7 +560,7 @@ export function buildPages(data) {
       data: { coverage: RANKED_COMMODITIES.map((commodity) => {
         const { mines, groups, comparable } = rankMines(data.outputsByCommodity.get(commodity) ?? [], data.mineById, commodity, data.year);
         return { commodity, slug: slugify(commodity), mines: mines.length, groups: groups.length, world: worldShare(data, commodity, comparable) };
-      }), year: data.year },
+      }), year: data.year, reports: recentReports(data) },
     },
     ...RANKED_COMMODITIES.map((commodity) => rankingPage(data, commodity)),
     ...commodityPages,

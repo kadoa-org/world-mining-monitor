@@ -1,11 +1,12 @@
-import L from "leaflet";
 import React, { useMemo } from "react";
 import { CircleMarker, Tooltip as LeafletTooltip, MapContainer, Popup, TileLayer } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import "leaflet/dist/leaflet.css";
-import { COMMODITY_COLORS, commodityLabel } from "./constants";
+import { commodityLabel } from "./constants";
+import { BasemapColours, clusterIcon, MapFrame, MapKey } from "./MapStyle.jsx";
 import { navigate, withBase } from "./router";
 
+const MINE_COLOR = "#1d70b8";
 const BUBBLE_MIN = 4;
 const BUBBLE_MAX = 22;
 
@@ -27,31 +28,6 @@ function formatOutput(value, unit) {
   return unit ? `${display} ${unit}` : display;
 }
 
-function createClusterIcon(cluster) {
-  const count = cluster.getChildCount();
-  const size = count < 10 ? 30 : count < 30 ? 36 : 42;
-
-  return L.divIcon({
-    html: `<div style="
-      width: ${size}px;
-      height: ${size}px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px solid #b1b4b6;
-      color: #23252a;
-      font-size: 14px;
-      font-weight: 700;
-      font-family: 'Atkinson Hyperlegible', arial, sans-serif;
-      box-shadow: 0 1px 3px rgba(17,17,17,0.12);
-    ">${count}</div>`,
-    className: "custom-cluster-icon",
-    iconSize: L.point(size, size),
-  });
-}
-
 /**
  * `points`: { mine, values: [{ commodity, value?, unit? }] }. Without values a circle only marks the place. `linked`
  * adds a link to the mine's page.
@@ -62,22 +38,27 @@ export default function MiningMap({ points, height = 560, center = [20, 10], zoo
     const logMax = Math.log10(Math.max(...points.map(outputOf), 1) + 1);
     return points.map((point) => ({
       ...point,
-      color: COMMODITY_COLORS[point.values[0]?.commodity] || "#6b7280",
       radius: scaleByOutput ? getBubbleRadius(outputOf(point), logMax) : BUBBLE_MIN + 2,
     }));
   }, [points, scaleByOutput]);
 
+  // On a phone the usual zoom would show one continent of a world map.
+  const start = zoom === 2 && window.innerWidth < 640 ? 1 : zoom;
   return (
-    <div style={{ width: "100%", height }}>
+    <div className="map-frame">
+    <BasemapColours />
+    <div style={{ width: "100%", height: start === 1 ? Math.min(height, 380) : height }}>
       <MapContainer
         center={center}
-        zoom={zoom}
-        minZoom={2}
+        zoom={start}
+        minZoom={1}
         maxZoom={10}
         style={{ width: "100%", height: "100%" }}
         zoomControl={false}
+        scrollWheelZoom={false}
         worldCopyJump={false}
       >
+        <MapFrame />
         {/* Esri World Light Gray: free, keyless, light-grey basemap. Replaced
             CARTO's basemaps.cartocdn.com, which began serving "API KEY REQUIRED"
             watermarked tiles to keyless requests. ArcGIS tile order is z/y/x,
@@ -99,9 +80,9 @@ export default function MiningMap({ points, height = 560, center = [20, 10], zoo
           maxClusterRadius={50}
           spiderfyOnMaxZoom
           showCoverageOnHover={false}
-          iconCreateFunction={createClusterIcon}
+          iconCreateFunction={clusterIcon}
         >
-          {markers.map(({ mine, values, color, radius }) => {
+          {markers.map(({ mine, values, radius }) => {
             const known = values.some(({ value }) => value !== undefined);
             return (
               <CircleMarker
@@ -109,11 +90,10 @@ export default function MiningMap({ points, height = 560, center = [20, 10], zoo
                 center={[mine.lat, mine.lng]}
                 radius={radius}
                 pathOptions={{
-                  fillColor: color,
-                  fillOpacity: 0.55,
-                  color: color,
+                  fillColor: MINE_COLOR,
+                  fillOpacity: scaleByOutput ? 0.75 : 1,
+                  color: "#fff",
                   weight: 1.5,
-                  opacity: 0.85,
                 }}
               >
                 <LeafletTooltip direction="top" offset={[0, -radius]} className="mine-leaflet-tooltip">
@@ -151,7 +131,6 @@ export default function MiningMap({ points, height = 560, center = [20, 10], zoo
                           {values.slice(0, 6).map(({ commodity, value, unit }) => (
                             <div key={commodity}>
                               <dt>
-                                <span className="mine-popup-dot" style={{ backgroundColor: COMMODITY_COLORS[commodity] || "#6b7280" }} aria-hidden="true" />
                                 {commodityLabel(commodity)}
                               </dt>
                               {value !== undefined && <dd>{formatOutput(value, unit)}</dd>}
@@ -175,6 +154,8 @@ export default function MiningMap({ points, height = 560, center = [20, 10], zoo
           })}
         </MarkerClusterGroup>
       </MapContainer>
+    </div>
+    {points.length > 1 && <MapKey items={[{ label: scaleByOutput ? "One mine, larger for more output" : "One mine or plant", color: MINE_COLOR }, { label: "Number of mines close together", group: true }]} />}
     </div>
   );
 }

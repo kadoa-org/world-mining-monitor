@@ -1,0 +1,24 @@
+.map-frame { position: relative; border: 1px solid #b1b4b6; }
+.map-frame .leaflet-container { background: #d5e0e5; font-family: "Atkinson Hyperlegible", arial, sans-serif; }
+.map-frame .leaflet-tile-pane { filter: url(#map-basemap); }
+/* Leaflet's own stylesheet can load after this one, so the rules name the frame to outrank it. */
+.map-frame .map-cluster { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; background: #12436d; color: #fff; font: 700 14px/1 "Atkinson Hyperlegible", arial, sans-serif; font-variant-numeric: tabular-nums; }
+.map-frame .leaflet-marker-icon.map-cluster:hover { background: #0b0c0c; }
+.map-frame .leaflet-marker-icon.map-cluster:focus-visible, .map-frame path.leaflet-interactive:focus-visible { outline: 3px solid #ffdd00; outline-offset: 0; box-shadow: 0 0 0 5px #0b0c0c; }
+
+/* Square buttons, white with a dark symbol, large enough for a finger. */
+.map-frame .leaflet-bar.leaflet-control-zoom { border: 0; border-radius: 0; box-shadow: 0 2px 0 #929191; margin: 0 10px 10px 0; }
+.map-frame .leaflet-bar.leaflet-control-zoom a { width: 40px; height: 40px; font: 400 26px/40px arial, sans-serif; color: #0b0c0c; background: #fff; border: 0; border-radius: 0; text-indent: 0; }
+.map-frame .leaflet-bar.leaflet-control-zoom a + a { border-top: 1px solid #b1b4b6; }
+.map-frame .leaflet-bar.leaflet-control-zoom a:hover { background: #f3f2f1; }
+.map-frame .leaflet-bar.leaflet-control-zoom a:focus-visible { background: #ffdd00; outline: 3px solid #0b0c0c; outline-offset: -3px; }
+.map-frame .leaflet-bar.leaflet-control-zoom a.leaflet-disabled { color: #b1b4b6; }
+
+.map-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; border-top: 1px solid #b1b4b6; background: #fff; padding: 12px 15px; font-size: 16px; line-height: 1.25; color: #0b0c0c; }
+.map-key h4 { font-size: 16px; font-weight: 700; margin: 0; }
+.map-key ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.map-key li { display: flex; align-items: center; gap: 8px; }
+.map-key__dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.map-frame .map-key__group { width: 24px; height: 24px; border: 0; flex: none; }
+@media (max-width: 640px) { .map-key ul { display: grid; } .map-key { display: block; } .map-key h4 { margin-bottom: 8px; } }
+.map-frame .leaflet-container a:not(.leaflet-control-zoom a):not(.leaflet-popup-close-button) { color: #1d70b8; }

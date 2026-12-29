@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { buildDataset, buildPages, explorerIndex, recordsFile } from "../src/pageData.js";
-import { insightPages } from "../src/insights.js";
+import { INSIGHTS_PATH, insightPages } from "../src/insights.js";
 import { pageFile } from "../src/pages.js";
 import { loadTables } from "./load-tables.mjs";
 
@@ -99,7 +99,10 @@ async function prerender() {
   const data = buildDataset(await loadTables());
   const readData = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", name), "utf8"));
   const insights = insightPages({ output: readData("diamond-output.json"), exports: readData("diamond-exports.json"), labGrown: readData("lab-grown-output.json") });
-  const pages = [...buildPages(data), ...insights].map((page) => {
+  // The front page ends with the newest insights.
+  const cards = insights.find((page) => page.path === INSIGHTS_PATH).data.insights.slice(0, 3);
+  const site = buildPages(data).map((page) => (page.path === "" ? { ...page, data: { ...page.data, insights: cards } } : page));
+  const pages = [...site, ...insights].map((page) => {
     const json = JSON.stringify({ ...headOf(page), data: page.data });
     return { ...page, json, hash: hash(JSON.stringify(page.data)), version: hash(json) };
   });

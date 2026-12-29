@@ -30,7 +30,7 @@ export default {
         warn_bg: "lch(94% 12 60)",
       },
       fontFamily: {
-        sans: ["Inter", "Inter Variable", "SF Pro Display", "-apple-system", "system-ui", "sans-serif"],
+        sans: ["Atkinson Hyperlegible", "arial", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       fontSize: {
