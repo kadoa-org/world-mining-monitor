@@ -10,6 +10,7 @@ export function insightPages({ output, exports, labGrown }) {
   const cards = [
     {
       path: diamonds.path,
+      published: "2026-12-28", // the first day the page was live
       title: diamondTitle(diamonds.data),
       summary: "Mine output by year and country, estimates of lab-grown output, and the price per carat of natural and lab-grown stones exported from India.",
     },

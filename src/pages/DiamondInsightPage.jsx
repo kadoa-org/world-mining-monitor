@@ -1,7 +1,7 @@
 import React from "react";
 import { diamondTitle } from "../diamonds";
 import { BarGroups, ChangeBars, Download, Lines, YearBars } from "../InsightCharts";
-import { ChartCard, DataTable, SectionHeading } from "../kit";
+import { AboutData, ChartCard, DataTable, InsightContext } from "../kit";
 
 const NATURAL = "#0072B2";
 const LAB_GROWN = "#D55E00";
@@ -29,6 +29,7 @@ export default function DiamondInsightPage({ data: d }) {
   ];
   const outputRows = outputGroups.flatMap((g) => g.rows.map((r) => ({ key: `${g.name} ${r.by}`, name: g.name, ...r })));
   const [golan, ken, zimnisky] = d.labGrown.world;
+  const estimates = d.labGrown.world.map((r) => r.carats);
   const table = (props) => <DataTable rowKey={(r) => r.year ?? r.name ?? r.period} {...props} />;
   return (
     <div className="dk-container page-main">
@@ -92,18 +93,18 @@ export default function DiamondInsightPage({ data: d }) {
         ]}
       />
 
-      <section className="insight-notes">
-        <SectionHeading title="About the data" />
-        <ul>
-          <li>Natural output is what governments report to the <Source href={d.sources.output}>Kimberley Process</Source>, whose yearly figures start in {d.first} and include industrial-quality stones.</li>
-          <li>Export figures come from India's Gem and Jewellery Export Promotion Council: its <Source href={d.sources.annual}>2024-25 annual report</Source> and its <Source href={d.sources.march2026}>March</Source> and <Source href={d.sources.november2026}>November 2026</Source> reports.</li>
-          <li>Prices are export value divided by carats, across all sizes and qualities, so they also move when the mix of stones changes.</li>
-          <li>Recent export figures are provisional: lab-grown carats for {d.revision.period} were later cut by {percent(d.revision.change)}.</li>
-          <li>Lab-grown stones are one reason among several for lower mine output: <Source href="https://www.riotinto.com/en/operations/australia/argyle">Australia's Argyle mine closed</Source> in 2020, and <Source href="https://www.debeersgroup.com/news-insights/latest-group-news/2025/production-report-for-the-second-quarter-of-2025">De Beers cut output</Source> in 2025 as demand stayed weak.</li>
-          <li>Nobody counts lab-grown output officially, and the estimates by <Source href={golan.source}>Edahn Golan</Source>, <Source href={ken.source}>Ken Research</Source> and <Source href={zimnisky.source}>Paul Zimnisky</Source> differ widely and do not all cover the same stones: Golan counts gem-quality ones, Zimnisky only those for jewellery.</li>
-          <li>Zimnisky's figure is a forecast from March 2025, and Ken Research's world total is read off a chart published by Reuters.</li>
-        </ul>
-      </section>
+      <InsightContext title="Why natural output has fallen">
+        <p><Source href="https://www.riotinto.com/en/operations/australia/argyle">Australia's Argyle mine closed</Source> in 2020, and <Source href="https://www.debeersgroup.com/news-insights/latest-group-news/2025/production-report-for-the-second-quarter-of-2025">De Beers cut output</Source> in 2025 as demand stayed weak.</p>
+        <p>Lab-grown stones are one reason among several. Nobody counts their output officially, and private estimates for {d.labGrown.year} range from about {Math.round(Math.min(...estimates))} to {Math.round(Math.max(...estimates))} million carats.</p>
+      </InsightContext>
+      <AboutData>
+        <li>Natural output is what governments report to the Kimberley Process, including industrial-quality stones.</li>
+        <li>Prices are export value divided by carats, across all sizes and qualities. They also change when the mix of stones changes.</li>
+        <li>Recent export figures are provisional. Lab-grown carats for {d.revision.period} were later cut by {percent(d.revision.change)}.</li>
+        <li>The lab-grown estimates cover different stones: Golan counts gem-quality ones, Zimnisky only those for jewellery.</li>
+        <li>Zimnisky's figure is a forecast from March 2025. Ken Research's world total is read off a chart published by Reuters.</li>
+        <li>Sources: <Source href={d.sources.output}>Kimberley Process</Source>, output since {d.first}; India's Gem and Jewellery Export Promotion Council, <Source href={d.sources.annual}>2024-25 annual report</Source> and <Source href={d.sources.march2026}>March</Source> and <Source href={d.sources.november2026}>November 2026</Source> reports; lab-grown estimates by <Source href={golan.source}>Edahn Golan</Source>, <Source href={ken.source}>Ken Research</Source> and <Source href={zimnisky.source}>Paul Zimnisky</Source>.</li>
+      </AboutData>
     </div>
   );
 }

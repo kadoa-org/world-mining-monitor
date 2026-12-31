@@ -1,9 +1,8 @@
 import React from "react";
 import { AboutPage as KitAboutPage, DataTable } from "../kit";
 import { methods } from "../methodology";
-import { CompanyLink, periodLabel, SectionHeader } from "../ui";
+import { CompanyLink, periodLabel, SectionHeader, shortDate } from "../ui";
 
-const reportDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const REPO = "https://github.com/kadoa-org/world-mining-monitor";
 
 export default function AboutPage({ data }) {
@@ -42,7 +41,7 @@ export default function AboutPage({ data }) {
             columns={[
               { key: "company", header: "Company", render: (row) => <CompanyLink company={row.company} /> },
               { key: "period", header: "Period", render: (row) => periodLabel(row.period) },
-              { key: "read", header: "Read on", hideBelow: "sm", render: (row) => reportDate.format(new Date(row.read)) },
+              { key: "read", header: "Read on", hideBelow: "sm", render: (row) => shortDate.format(new Date(row.read)) },
               { key: "url", header: "Report", render: (row) => <a href={row.url} target="_blank" rel="noopener noreferrer" className="dk-link">Open<span className="sr-only"> {row.document}</span></a> },
             ]}
           />

@@ -3,7 +3,7 @@ import { COMMODITY_COLORS, commodityLabel, commodityName } from "../constants";
 import { ChartCard, DataTable, FilterSelect } from "../kit";
 import { groupBy } from "../groupBy";
 import MiningMap from "../MiningMapLoader";
-import { fmtInt, fmtValue, Link, periodLabel, SectionHeader } from "../ui";
+import { fmtInt, fmtValue, Link, longDate, periodLabel, SectionHeader } from "../ui";
 
 const UNITS = { koz: "Thousand ounces", kt: "Thousand tonnes" };
 /** A commodity: its largest mines last year, and how many mines produced less than a year earlier. */
@@ -96,11 +96,12 @@ export default function OverviewPage({ data }) {
       {insights.length > 0 && (
         <section className="topic-section">
           <h2><Link to="/insights">Latest insights</Link></h2>
-          <ul className="topic-cards">
+          <ul className="insight-list">
             {insights.map((insight) => (
-              <li key={insight.path} className="topic-card">
-                <h3 className="topic-card__title"><Link to={insight.path}>{insight.title}</Link></h3>
-                <p className="topic-card__desc">{insight.summary}</p>
+              <li key={insight.path}>
+                <h3 className="insight-list__title"><Link to={insight.path}>{insight.title}</Link></h3>
+                <p className="insight-list__summary">{insight.summary}</p>
+                {insight.published && <p className="insight-list__date">{longDate(insight.published)}</p>}
               </li>
             ))}
           </ul>

@@ -6,7 +6,7 @@
 :root {
   color-scheme: light;
   font-size: 18px;                    /* Linear's html root */
-  --lg-color-text: #23252a;
+  --lg-color-text: #0b0c0c;
   --lg-color-text-secondary: lch(19.788% 1.25 282);
   --lg-color-text-tertiary: lch(39.576% 1.25 282);
   --lg-color-bg: #fff;
@@ -21,7 +21,7 @@ html, body {
   background-color: var(--lg-color-bg);
   color: var(--lg-color-text);
   font-size: 19px;
-  font-weight: 450;                   /* Linear body weight */
+  font-weight: 400;
   font-feature-settings: "cv11", "ss01";
   line-height: 1.4;
 }
@@ -86,7 +86,7 @@ html, body {
   border: 1px solid #b1b4b6 !important;
   border-radius: 4px !important;
   box-shadow: 0 2px 6px rgba(17, 17, 17, 0.08) !important;
-  color: #23252a !important;
+  color: #0b0c0c !important;
   font-size: 14px !important;
   line-height: 1.35;
   padding: 5px 10px !important;
@@ -179,12 +179,6 @@ html, body {
   }
 }
 
-/* The insights index: the same cards as the other monitors. */
-.insight-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 20px; }
-.insight-card { background: #f3f2f1; padding: 20px 20px 4px; border-top: 4px solid #1d70b8; }
-.insight-card__title { font-size: 24px; font-weight: 700; line-height: 1.25; margin: 0 0 12px; }
-.insight-card__desc { margin: 0 0 16px; }
-
 /* Insight pages: charts (InsightCharts.jsx) and the notes at the end. */
 .insight-chart { position: relative; }
 .insight-chart svg { display: block; font-variant-numeric: tabular-nums; touch-action: pan-y; }
@@ -204,9 +198,6 @@ html, body {
 .bar-group__bar { flex: none; height: 26px; }
 .bar-group__value { padding-left: 8px; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .insight-period { display: none; }
-.insight-notes { max-width: var(--dk-text-column, 720px); }
-.insight-notes ul { margin: 0; padding-left: 20px; list-style: disc; }
-.insight-notes li { margin: 0 0 10px; line-height: 1.5; }
 @media (max-width: 640px) {
   .insight-period { display: block; color: var(--dk-gov-secondary); }
   .change-bars__row { grid-template-columns: 92px minmax(0, 1fr); gap: 6px; }

@@ -4,6 +4,11 @@ import { DataTable, SectionHeading, Stat, StatGrid as KitStatGrid } from "./kit"
 import { COMMODITY_COLORS } from "./constants";
 import { navigate, withBase } from "./router";
 
+export const shortDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// "2026-12-28" as "28 December 2026", the date on an insight card.
+const LONG_DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const longDate = (iso) => LONG_DATE.format(new Date(iso));
+
 export function fmtInt(n) {
   if (n == null) return "--";
   return Number(n).toLocaleString("en-US");
